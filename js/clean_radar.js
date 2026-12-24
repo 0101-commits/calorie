@@ -628,7 +628,7 @@ function evaluateProtein(tokens, product) {
       badge: '곡류 단백 포함',
       icon: '🍗',
       title: '밀글루텐 등 곡류 단백 배합',
-      desc: '곡류에서 온 단백질이 포함되어 있습니다. 이 서비스는 원물 종류에 따라 NPI 가중치를 다르게 적용합니다(Q1 1.00 ~ Q5 0.60).'
+      desc: '곡류에서 온 단백질이 포함되어 있습니다. 이 서비스는 원료 종류에 따라 NPI 가중치를 다르게 적용합니다(Q1 1.00 ~ Q5 0.60).'
     };
   }
   if (hasGood) {
@@ -637,7 +637,7 @@ function evaluateProtein(tokens, product) {
       status: 'good',
       badge: '원육·유청 단백',
       icon: '🍗',
-      title: `${gNames || '자연 원물'} 중심 고단백`,
+      title: `${gNames || '자연 원료'} 중심 고단백`,
       desc: '원육 또는 유청 단백을 주 원료로 씁니다. NPI 계산에서 가중치 Q1(1.00)이 적용되는 분류입니다.'
     };
   }
@@ -769,7 +769,7 @@ export function buildUnavailableReport() {
   return {
     available: false,
     cleanScore: null,
-    tierLabel: '원재료 미확보',
+    tierLabel: '원재료 정보 없음',
     tierColor: 'var(--ink-3)',
     stats: {
       goodCount: 0, neutralCount: 0, cautionCount: 0, badCount: 0,

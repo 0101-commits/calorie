@@ -55,7 +55,7 @@
 
       <!-- 프로틴 워싱 주의 섹션 -->
       <div class="section-head" style="margin-top: 24px;">
-        <span class="section-title" style="color: var(--bad);">🚨 이번 주 워싱 주의</span>
+        <span class="section-title" style="color: var(--bad);">🚨 이번 주 프로틴 워싱 주의</span>
         <span class="section-sub">단백질 마케팅 함정</span>
       </div>
       <div id="washing-alert-container">
@@ -72,7 +72,7 @@
       <!-- 모드: 비교 기준이 다른 채널을 섞지 않는다 -->
       <div class="segment-control mode-control">
         <button class="segment-btn active" type="button" aria-pressed="true" data-ranking-mode="store">지금 매장에서</button>
-        <button class="segment-btn" type="button" aria-pressed="false" data-ranking-mode="stock">미리 쟁여두기</button>
+        <button class="segment-btn" type="button" aria-pressed="false" data-ranking-mode="stock">대용량 구매</button>
       </div>
       <p class="ranking-mode-note" id="ranking-mode-note">편의점·프랜차이즈 · 1개 판매 단위 가격 기준</p>
 
@@ -85,7 +85,7 @@
       <div class="chip-scroll" id="ranking-sort-chips">
         <button class="chip active" type="button" aria-pressed="true" data-sort="ppr">가성비 (PPR)</button>
         <button class="chip" type="button" aria-pressed="false" data-sort="per100g" hidden>단백질 100g당 가격</button>
-        <button class="chip" type="button" aria-pressed="false" data-sort="cpd">다이어트 (CPD)</button>
+        <button class="chip" type="button" aria-pressed="false" data-sort="cpd">칼로리 대비 단백질 (CPD)</button>
         <button class="chip" type="button" aria-pressed="false" data-sort="npi">실질 단백질 (NPI)</button>
       </div>
 
@@ -177,8 +177,8 @@
         <div class="form-field">
           <label class="field-label">운동 목적</label>
           <select id="input-goal" class="form-select">
-            <option value="diet" selected>다이어트 (체중감량)</option>
-            <option value="lean_mass">린매스업 (근육증량)</option>
+            <option value="diet" selected>다이어트 (체중 감량)</option>
+            <option value="lean_mass">린매스업 (근육 증가)</option>
             <option value="bulk_up">벌크업 (고칼로리)</option>
           </select>
         </div>
@@ -192,7 +192,7 @@
           </select>
         </div>
         <div class="form-field">
-          <label class="field-label">1끼 예산 상한</label>
+          <label class="field-label">한 끼 예산 상한</label>
           <select id="input-budget" class="form-select">
             <option value="5000">5,000원 이하</option>
             <option value="8000" selected>8,000원 이하</option>
@@ -206,7 +206,7 @@
       <!-- 타깃 요약 배너 -->
       <div class="target-banner">
         <div class="target-title">
-          <span id="target-title-text">오늘 점심 1끼 타깃</span>
+          <span id="target-title-text">오늘 점심 한 끼 목표</span>
           <span id="target-tdee-badge" style="background:#ffedd5; padding:2px 8px; border-radius:12px; font-size:11px;">TDEE 1,980 kcal</span>
         </div>
         <div class="target-numbers" id="target-numbers-text" role="status" aria-live="polite">
@@ -221,7 +221,7 @@
       <!-- 단품 5 vs 조합 5 세그먼트 -->
       <div class="segment-control">
         <button class="segment-btn active" data-calc-mode="single">단품 추천 Top 5</button>
-        <button class="segment-btn" data-calc-mode="combo">편의점 1끼 조합 Top 5</button>
+        <button class="segment-btn" data-calc-mode="combo">편의점 한 끼 조합 Top 5</button>
       </div>
 
       <!-- 맞춤 추천 리스트 -->
@@ -293,13 +293,13 @@
         <div class="form-field" style="margin-bottom: 12px;">
           <label class="field-label" for="select-demo-barcode">카메라를 쓸 수 없을 때 — 등록 상품으로 확인해 보기</label>
           <select id="select-demo-barcode" class="form-select">
-            <option value="">-- 실제 편의점 상품 바코드 선택 --</option>
+            <option value="">등록 상품 선택</option>
             <option value="8801086111228">8801086111228 (하림 닭가슴살 오리지널 100g - A등급)</option>
             <option value="8801104670876">8801104670876 (빙그레 더단백 드링크 초코 250mL - B등급)</option>
             <option value="8801157470928">8801157470928 (일동후디스 하이뮨 액티브 초코 250mL - B등급)</option>
             <option value="8801121029541">8801121029541 (매일유업 셀렉스 프로핏 초코 330mL - B등급)</option>
             <option value="8801111033311">8801111033311 (세븐일레븐 고단백 소시지 김밥 - 워싱 D등급)</option>
-            <option value="8809999999999">8809999999999 (미등록 바코드 - 제보 유도 테스트)</option>
+            <option value="8809999999999">8809999999999 (등록되지 않은 상품 예시)</option>
           </select>
         </div>
         <button class="btn btn-brand" id="btn-test-barcode" type="button">스캔 확인</button>
@@ -320,14 +320,14 @@
         <h3 style="margin-top:0; color:var(--ink);">프로틴레이더 정책 및 면책조항</h3>
         <p style="font-size:var(--t2); color:var(--ink-2); line-height:1.6;">
           <strong>1. 데이터 출처 및 수집 원칙</strong><br>
-          본 서비스의 모든 영양정보는 식품의약품안전처 「식품등의 표시기준」 및 「어린이 식생활안전관리 특별법」에 따라 공개된 브랜드 공식 영양성분표, 공공데이터포털, 포장지 영양성분 표시사항을 바탕으로 운영자가 수동 검증(QA R1~R5)하여 제공합니다.<br><br>
+          본 서비스의 모든 영양정보는 식품의약품안전처 「식품등의 표시기준」 및 「어린이 식생활안전관리 특별법」에 따라 공개된 브랜드 공식 영양성분표, 공공데이터포털, 포장지 영양성분 표시사항을 바탕으로 운영자가 직접 검증하여 제공합니다.<br><br>
           <strong>2. 핵심 지표 정의 및 산식 체계</strong><br>
           • <strong>PPR (Protein-Price Ratio, g/천원) - 가성비 지표:</strong> 단백질(g) ÷ (가격(원) ÷ 1,000). 1,000원당 섭취 가능한 단백질 양으로, 수치가 높을수록 가성비가 우수합니다. (A등급: ≥8.0, B등급: 5.0~7.9, C등급: 3.0~4.9, D등급: &lt;3.0)<br>
-          • <strong>CPD (Calorie-Protein Density, g/100kcal) - 다이어트 밀도 지표:</strong> 단백질(g) ÷ (열량(kcal) ÷ 100). 칼로리 대비 단백질 효율을 뜻하며, 다이어트 시 불필요한 칼로리 섭취를 최소화하는 핵심 지표입니다. (A등급: ≥12.0, B등급: 8.0~11.9, C등급: 5.5~7.9, D등급: &lt;5.5)<br>
-          • <strong>NPI (Net Protein Index, 보정 g) - 클린 식단 지수:</strong> 단백질(g) × 원물 품질 가중치(닭가슴살 1.0, 가공육 0.7 등) × (1 - 유해요소 페널티 합계) + 식이섬유 보너스. 나트륨(>1,000mg), 당류(>20g), 포화지방(>10g), 튀김 조리 등 감점을 반영한 순수 실효 단백질입니다. (A등급: ≥25, B등급: 18~24.9, C등급: 12~17.9, D등급: &lt;12)<br>
-          • <strong>PW (Protein Washing Score, 0~100점) - 워싱 판독 점수:</strong> '단백질/프로틴' 마케팅 강조 제품을 대상으로 식약처 기준 미달, 당류·포화지방 과다 여부를 정량 평가하여 50점 이상 시 '프로틴 워싱 의심'으로 경고합니다.<br><br>
+          • <strong>CPD (Calorie-Protein Density, g/100kcal) - 칼로리 대비 단백질 지표:</strong> 단백질(g) ÷ (열량(kcal) ÷ 100). 같은 칼로리로 단백질을 얼마나 먹을 수 있는지를 뜻하며, 다이어트 시 불필요한 칼로리 섭취를 최소화하는 핵심 지표입니다. (A등급: ≥12.0, B등급: 8.0~11.9, C등급: 5.5~7.9, D등급: &lt;5.5)<br>
+          • <strong>NPI (Net Protein Index, 보정 g) - 실질 단백질 지표:</strong> 단백질(g) × 원료 품질 가중치(닭가슴살 1.0, 가공육 0.7 등) × (1 - 유해요소 페널티 합계) + 식이섬유 보너스. 나트륨(>1,000mg), 당류(>20g), 포화지방(>10g), 튀김 조리 등 감점을 반영한 실질 단백질입니다. (A등급: ≥25, B등급: 18~24.9, C등급: 12~17.9, D등급: &lt;12)<br>
+          • <strong>PW (Protein Washing Score, 0~100점) - 프로틴 워싱 점검 점수:</strong> '단백질/프로틴' 마케팅 강조 제품을 대상으로 식약처 기준 미달, 당류·포화지방 과다 여부를 정량 평가하여 50점 이상 시 '프로틴 워싱 의심'으로 경고합니다.<br><br>
           <strong>3. 오류 정정 절차 (이의제기 창구)</strong><br>
-          표시된 수치에 오류가 있거나 리뉴얼·단종된 경우 각 카드의 "이 숫자 틀렸어요"로 접수해 주세요. 접수된 건은 공식 영양표를 재확인해 정정하고, 정정 시 카드에 이력을 남깁니다. <strong>현재 접수 창구는 준비 중이며, 처리 기한(SLA)은 창구 가동 시점에 공지합니다.</strong><br><br>
+          표시된 수치에 오류가 있거나 리뉴얼·단종된 경우 각 카드의 "오류 신고"로 접수해 주세요. 접수된 건은 공식 영양성분표를 재확인해 정정하고, 정정 시 카드에 이력을 남깁니다. <strong>현재 접수 창구는 준비 중이며, 처리 기한은 창구 가동 시점에 공지합니다.</strong><br><br>
           <strong>4. 개인정보 보호 (비회원제)</strong><br>
           본 서비스는 회원가입 없이 비회원으로 동작하며 사용자가 입력한 체형 정보(키, 체중, 나이)는 브라우저 내부(LocalStorage)에만 저장되고 서버로 일체 전송되지 않습니다.
         </p>
@@ -341,7 +341,7 @@
         <button class="sheet-close-btn" id="btn-close-report" aria-label="닫기">✕</button>
       </div>
       <div class="sheet-body">
-        <h3 style="margin-top:0; color:var(--ink);">이 숫자 틀렸어요 (정정 접수)</h3>
+        <h3 style="margin-top:0; color:var(--ink);">오류 신고</h3>
         <p style="font-size:var(--t2); color:var(--ink-2);" id="report-target-name">대상 상품: -</p>
         <div class="form-field" style="margin-bottom:12px;">
           <label class="field-label">사유 선택</label>

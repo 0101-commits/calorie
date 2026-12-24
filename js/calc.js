@@ -321,7 +321,7 @@ export function computeFitScore(item, target, goal = 'diet', timing = null) {
 
 /**
  * 6. 이유 문장 템플릿 생성
- * "단백질 목표 45g 중 43g(96%), 열량 749kcal 목표에 -118kcal. 나트륨은 1끼 목표의 61%. 감점 요인: 당류 22g(목표 18g 초과)."
+ * "단백질 목표 45g 중 43g(96%), 열량 749kcal 목표에 -118kcal. 나트륨은 한 끼 목표의 61%. 감점 요인: 당류 22g(목표 18g 초과)."
  */
 export function generateReasonSentence(item, target, fitScore, goal = 'diet', timing = null) {
   const p = Number(item.protein_g || 0);
@@ -347,7 +347,7 @@ export function generateReasonSentence(item, target, fitScore, goal = 'diet', ti
     deductions.push(`단백질 ${target.P - p}g 부족`);
   }
 
-  let text = `단백질 목표 ${target.P}g 중 ${p}g(${pPct}%), 열량 ${target.kcal}kcal 목표에 ${kcalSign}kcal. 나트륨은 1끼 목표의 ${naPct}%.`;
+  let text = `단백질 목표 ${target.P}g 중 ${p}g(${pPct}%), 열량 ${target.kcal}kcal 목표에 ${kcalSign}kcal. 나트륨은 한 끼 목표의 ${naPct}%.`;
   if (timing === 'pre') {
     text += ` 운동 전 기준 탄수 ${target.C}g 목표에 ${Number(item.carb_g || 0)}g, 지방 ${Number(item.fat_g || 0)}g.`;
   } else if (timing === 'post') {

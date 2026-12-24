@@ -24,7 +24,7 @@ const PAGE_SIZE = 50;
 // 랭킹 2모드 — 기획안 §6.2. 비교 기준(1개 판매 단위 vs 100g 단가)이 다르므로 섞지 않는다.
 const RANKING_MODES = {
   store: { label: '지금 매장에서', channels: ['cvs', 'fr'], note: '편의점·프랜차이즈 · 1개 판매 단위 가격 기준' },
-  stock: { label: '미리 쟁여두기', channels: ['mart', 'online'], note: '마트·온라인 · 단백질 100g당 가격 기준' }
+  stock: { label: '대용량 구매', channels: ['mart', 'online'], note: '마트·온라인 · 단백질 100g당 가격 기준' }
 };
 
 const state = {
@@ -388,7 +388,7 @@ function staleState(p) {
   return 'fresh';
 }
 
-/** 단백질 100g당 가격(원) — '미리 쟁여두기' 모드의 정렬 기준 */
+/** 단백질 100g당 가격(원) — '대용량 구매' 모드의 정렬 기준 */
 function pricePer100gProtein(p) {
   const protein = Number(p.protein_g || 0);
   if (!protein || !p.price_krw) return Infinity;
@@ -473,8 +473,8 @@ function renderSearchResults(q) {
     el.homeRecommendContainer.innerHTML = `
       <div class="empty-state">
         <p><strong>"${escapeHtml(q)}"</strong> 검색 결과가 없습니다.</p>
-        <p class="empty-sub">아직 등록되지 않은 상품일 수 있습니다. 영양표 사진을 제보해 주시면 확인 후 등록합니다.</p>
-        <button class="btn" type="button" id="btn-empty-report">영양표 사진 제보하기</button>
+        <p class="empty-sub">아직 등록되지 않은 상품일 수 있습니다. 영양성분표 사진을 제보해 주시면 확인 후 등록합니다.</p>
+        <button class="btn" type="button" id="btn-empty-report">영양성분표 사진 제보하기</button>
       </div>`;
     const b = document.getElementById('btn-empty-report');
     if (b) b.addEventListener('click', () => openReportSheet(null, q));
@@ -508,8 +508,8 @@ function syncModeUi() {
 const SORT_TIPS = {
   ppr: '<strong>가성비(PPR) 순:</strong> 1,000원당 단백질(g)이 많은 순서입니다.',
   per100g: '<strong>단백질 100g당 가격 순:</strong> 대용량 제품을 같은 기준으로 비교합니다. 낮을수록 쌉니다.',
-  cpd: '<strong>다이어트 밀도(CPD) 순:</strong> 100kcal당 단백질(g)이 높은 순서입니다.',
-  npi: '<strong>실질 단백질(NPI) 순:</strong> 원물 품질과 유해요소 감점을 반영한 보정 단백질(g) 순서입니다.'
+  cpd: '<strong>칼로리 대비 단백질(CPD) 순:</strong> 100kcal당 단백질(g)이 높은 순서입니다.',
+  npi: '<strong>실질 단백질(NPI) 순:</strong> 원료 품질과 유해요소 감점을 반영한 보정 단백질(g) 순서입니다.'
 };
 
 function updateSortTip() {
@@ -589,8 +589,8 @@ function renderCalcTab() {
 
   const mealNameMap = { breakfast: '아침', lunch: '점심', dinner: '저녁', snack: '간식' };
   const setText = (id, v) => { const node = document.getElementById(id); if (node) node.textContent = v; };
-  const mealName = mealNameMap[meal.meal] || '1끼';
-  setText('target-title-text', timing ? `${TIMING_LABELS[timing]} · ${mealName} 타깃` : `오늘 ${mealName} 1끼 타깃`);
+  const mealName = mealNameMap[meal.meal] || '한 끼';
+  setText('target-title-text', timing ? `${TIMING_LABELS[timing]} · ${mealName} 목표` : `오늘 ${mealName} 한 끼 목표`);
   setText('target-tdee-badge', `TDEE ${daily.tdee.toLocaleString()} kcal`);
 
   if (timing === 'post') {
@@ -600,7 +600,7 @@ function renderCalcTab() {
     setText('target-numbers-text', `탄수 ${meal.C}g · 단백질 ${meal.P}g · ${meal.kcal} kcal`);
   } else if (timing === 'rest') {
     // 끼당 표시는 실제 채점에 쓰는 타깃(clamp 20~45g 적용분)이어야 한다 — P_day/3 을 적으면 화면과 추천이 갈린다.
-    setText('target-numbers-text', `오늘 단백질 ${daily.P_day}g · 이 끼니 타깃 ${meal.P}g · ${meal.kcal} kcal`);
+    setText('target-numbers-text', `오늘 단백질 ${daily.P_day}g · 이 끼니 목표 ${meal.P}g · ${meal.kcal} kcal`);
   } else {
     setText('target-numbers-text', `${meal.kcal} kcal · 단백질 ${meal.P}g · 나트륨 ${meal.Na}mg 이하`);
   }
@@ -659,7 +659,7 @@ function renderCalcTab() {
 const ABSORPTION_TAGS = {
   fast: '<span class="tag tag-fast">⚡ 빠른 흡수</span>',
   slow: '<span class="tag tag-slow">느린 흡수</span>',
-  unknown: '<span class="tag tag-muted">흡수 속도 미확보</span>'
+  unknown: '<span class="tag tag-muted">흡수 속도 정보 없음</span>'
 };
 
 /** 타이밍 수치의 출처를 화면에 적는다 — 근거 없는 숫자를 내놓지 않는다(서비스 규칙 3). */
@@ -672,7 +672,7 @@ function renderTimingBasis(timing) {
   const issnTiming = '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/" target="_blank" rel="noopener noreferrer">ISSN 2017 영양 타이밍</a>';
   const kg = state.userProfile.weight_kg;
   const text = {
-    pre: `기준: 1끼 단백질 0.25g/kg(${issnProtein}) · 탄수 ${TIMING_PROFILES.pre.carb_per_kg}g/kg — 1~4g/kg/day(${issnTiming})의 하단을 3끼로 나눈 환산값입니다. 체중 ${kg}kg 기준. 소화 부담은 개인차가 큽니다.`,
+    pre: `기준: 한 끼 단백질 0.25g/kg(${issnProtein}) · 탄수 ${TIMING_PROFILES.pre.carb_per_kg}g/kg — 1~4g/kg/day(${issnTiming})의 하단을 3끼로 나눈 환산값입니다. 체중 ${kg}kg 기준. 소화 부담은 개인차가 큽니다.`,
     post: `기준: 1회 ${TIMING_PROFILES.post.protein_min}~${TIMING_PROFILES.post.protein_max}g(${issnProtein}) · 탄수 ${TIMING_PROFILES.post.carb_per_kg}g/kg, 직후~2시간(${issnTiming}). 체중 ${kg}kg 기준.`,
     rest: `기준: 1일 1.4~2.0g/kg, 3~4시간 간격 분배(${issnProtein}). 운동을 쉰 날에도 하루 총량은 내리지 않습니다.`
   }[timing];
@@ -692,7 +692,7 @@ function renderSingleRecommendations(items) {
     const card = createProductCardElement(product, 'ppr');
     const reasonBox = document.createElement('span');
     reasonBox.className = 'combo-reason';
-    reasonBox.innerHTML = `<strong>Fit ${fitScore}점:</strong> ${escapeHtml(reason)}`;
+    reasonBox.innerHTML = `<strong>적합도 ${fitScore}점:</strong> ${escapeHtml(reason)}`;
     card.appendChild(reasonBox);
     el.calcResultContainer.appendChild(card);
   });
@@ -702,8 +702,8 @@ function renderComboRecommendations(combos, meal) {
   el.calcResultContainer.innerHTML = '';
   if (combos.length === 0) {
     el.calcResultContainer.innerHTML = `<div class="empty-state">
-      <p>조건을 만족하는 1끼 조합을 찾지 못했습니다.</p>
-      <p class="empty-sub">예산을 올리거나 끼니를 바꿔 보세요. 나트륨이 1끼 목표의 150%를 넘는 조합은 추천에서 제외됩니다.</p>
+      <p>조건을 만족하는 한 끼 조합을 찾지 못했습니다.</p>
+      <p class="empty-sub">예산을 올리거나 끼니를 바꿔 보세요. 나트륨이 한 끼 목표의 150%를 넘는 조합은 추천에서 제외됩니다.</p>
     </div>`;
     return;
   }
@@ -726,11 +726,11 @@ function renderComboRecommendations(combos, meal) {
     card.innerHTML = `
       <div class="combo-header">
         <span class="combo-rank">추천 조합 #${idx + 1}</span>
-        <span class="combo-score-badge">Fit ${c.score}점</span>
+        <span class="combo-score-badge">적합도 ${c.score}점</span>
       </div>
       <h3 class="combo-title">${escapeHtml(c.aggregate.name)}</h3>
       <div class="combo-meta">
-        ${c.aggregate.price_krw.toLocaleString()}원 · ${c.aggregate.kcal}kcal · 단백질 ${c.aggregate.protein_g}g · 나트륨 ${c.aggregate.sodium_mg}mg (1끼 목표의 ${naPct}%)
+        ${c.aggregate.price_krw.toLocaleString()}원 · ${c.aggregate.kcal}kcal · 단백질 ${c.aggregate.protein_g}g · 나트륨 ${c.aggregate.sodium_mg}mg (한 끼 목표의 ${naPct}%)
       </div>
       <div class="combo-reason">${escapeHtml(c.reason)}</div>
       <div class="combo-items"></div>
@@ -779,14 +779,14 @@ function createProductCardElement(p, highlightMetric = 'ppr') {
   } else if (p.pw_tier === 'washing') {
     tagsHtml += `<span class="tag tag-washing">워싱 의심 ${p.pw}점</span>`;
   } else if (p.pw_tier === 'conditional') {
-    tagsHtml += '<span class="tag tag-conditional">조건부</span>';
+    tagsHtml += '<span class="tag tag-conditional">기준 일부 충족</span>';
   } else if (p.pw_tier === 'verified') {
     tagsHtml += '<span class="tag tag-verified">검증 고단백</span>';
   }
 
   if (p.clean_tier === 'clean') tagsHtml += '<span class="tag tag-clean">안심 원료</span>';
   else if (p.clean_tier === 'warning') tagsHtml += '<span class="tag tag-additive">첨가물 주의</span>';
-  else if (p.clean_tier === 'unknown') tagsHtml += '<span class="tag tag-muted">원재료 미확보</span>';
+  else if (p.clean_tier === 'unknown') tagsHtml += '<span class="tag tag-muted">원재료 정보 없음</span>';
 
   // 흡수 속도는 운동 후 추천과 전용 필터에서만 보여 준다 — 다른 화면에서는 판단에 쓰이지 않는 정보다.
   if ((state.timing === 'post' && state.activeTab === 'calc') ||
@@ -880,7 +880,7 @@ async function openDetailModal(pLight) {
       <button class="btn ${isComparing ? 'btn-brand' : ''}" type="button" id="btn-toggle-compare">
         ${isComparing ? '비교함에 담김' : '비교 담기 (최대 3개)'}
       </button>
-      <button class="btn" type="button" id="btn-open-report">이 숫자 틀렸어요</button>
+      <button class="btn" type="button" id="btn-open-report">오류 신고</button>
     </div>
 
     <div class="detail-source">
@@ -909,7 +909,7 @@ function renderHoldNotice(p) {
     <div class="hold-notice">
       <div class="hold-title">등급을 매기지 않았습니다</div>
       <p>${escapeHtml(parts.join(' · ') || '판정에 필요한 값이 부족합니다')}. 감점이 없는 것과 정보가 없는 것은 다르므로, 확인되지 않은 값으로 등급을 만들지 않습니다.</p>
-      <button class="btn" type="button" id="btn-hold-report">영양표 사진 제보하기</button>
+      <button class="btn" type="button" id="btn-hold-report">영양성분표 사진 제보하기</button>
     </div>`;
 }
 
@@ -924,8 +924,8 @@ function renderMetricCards(p, hold) {
     </div>`;
   return `<div class="metric-grid">
     ${cell('PPR 가성비', 'badge-ppr', p.ppr, 'g / 1,000원', p.ppr_grade)}
-    ${cell('CPD 다이어트', 'badge-cpd', p.cpd, 'g / 100kcal', p.cpd_grade)}
-    ${cell('NPI 실질단백', 'badge-npi', p.npi, '보정 g', hold ? null : p.npi_grade)}
+    ${cell('CPD 칼로리 대비', 'badge-cpd', p.cpd, 'g / 100kcal', p.cpd_grade)}
+    ${cell('NPI 실질 단백질', 'badge-npi', p.npi, '보정 g', hold ? null : p.npi_grade)}
   </div>`;
 }
 
@@ -935,7 +935,7 @@ function renderWhyBlock(p) {
   const cut = (snapshot.cutoffs && snapshot.cutoffs.total_grade) || { A: 3.3, B: 2.3, C: 1.3 };
   const qMap = { Q1: 1.0, Q2: 0.9, Q3: 0.8, Q4: 0.7, Q5: 0.6 };
   const q = qMap[p.protein_source] !== undefined ? qMap[p.protein_source] : 0.6;
-  const qLabel = qMap[p.protein_source] !== undefined ? p.protein_source : '원물 미확인';
+  const qLabel = qMap[p.protein_source] !== undefined ? p.protein_source : '원료 정보 없음';
 
   const penalties = p.penalties || [];
   const sumDeduction = Math.min(0.5, penalties.reduce((s, x) => s + (x.deduction || 0), 0));
@@ -950,10 +950,10 @@ function renderWhyBlock(p) {
       <h3 class="why-title">이 등급이 나온 이유</h3>
       <div class="why-line">
         PPR ${p.ppr} <b>${p.ppr_grade}</b> · CPD ${p.cpd} <b>${p.cpd_grade}</b> · NPI ${p.npi} <b>${p.npi_grade}</b>
-        → 평균 <b>${p.grade_avg}</b> (A컷 ${cut.A}) → 종합 <b>${p.grade}</b>${demoted ? ' <span class="why-demote">(워싱 판정으로 1단계 강등)</span>' : ''}
+        → 평균 <b>${p.grade_avg}</b> (A등급 기준 ${cut.A}) → 종합 <b>${p.grade}</b>${demoted ? ' <span class="why-demote">(워싱 판정으로 1단계 강등)</span>' : ''}
       </div>
       <div class="why-formula">
-        NPI = 단백질 ${p.protein_g}g × 원물 ${q}(${escapeHtml(qLabel)}) × (1 − 감점 ${sumDeduction.toFixed(2)})${bonus ? ` + 식이섬유 ${bonus}` : ''} = <b>${p.npi}</b>
+        NPI = 단백질 ${p.protein_g}g × 원료 ${q}(${escapeHtml(qLabel)}) × (1 − 감점 ${sumDeduction.toFixed(2)})${bonus ? ` + 식이섬유 ${bonus}` : ''} = <b>${p.npi}</b>
       </div>
       <div class="why-penalties">감점 요인: ${escapeHtml(penaltyText)}</div>
       ${(p.penalty_unresolved && p.penalty_unresolved.length)
@@ -964,8 +964,8 @@ function renderWhyBlock(p) {
 function renderWashingBlock(p) {
   if (!p.pw_tier) {
     return `<section class="washing-block washing-none">
-      <div class="washing-head">워싱 판독 <span class="tag tag-muted">대상 아님</span></div>
-      <p>단백질을 내세운 표기가 없어 판독 대상이 아닙니다. 단백질이 적다는 뜻이 아니라, 광고 표기와 실제 함량의 차이를 따지는 지표가 적용되지 않는다는 뜻입니다.</p>
+      <div class="washing-head">프로틴 워싱 점검 <span class="tag tag-muted">대상 아님</span></div>
+      <p>단백질을 내세운 표기가 없어 점검 대상이 아닙니다. 단백질이 적다는 뜻이 아니라, 광고 표기와 실제 함량의 차이를 따지는 지표가 적용되지 않는다는 뜻입니다.</p>
     </section>`;
   }
   const tierClass = p.pw_tier === 'washing' ? 'washing-bad' : (p.pw_tier === 'conditional' ? 'washing-warn' : 'washing-good');
@@ -975,7 +975,7 @@ function renderWashingBlock(p) {
     .join('');
   return `
     <section class="washing-block ${tierClass}">
-      <div class="washing-head">워싱 판독 <b>${escapeHtml(p.pw_label)}</b> · ${p.pw}점</div>
+      <div class="washing-head">프로틴 워싱 점검 <b>${escapeHtml(p.pw_label)}</b> · ${p.pw}점</div>
       ${rows ? `<ul class="washing-list">${rows}</ul>` : '<p>법적 고단백 기준을 충족하고 감점 조항에 걸리지 않았습니다.</p>'}
     </section>`;
 }
@@ -1020,7 +1020,7 @@ function renderCleanBlock(p) {
 
   const teardownHtml = [
     ['sweetener', '당류 & 감미료'],
-    ['protein', '단백질 원물 품질'],
+    ['protein', '단백질 원료 품질'],
     ['fat', '지방 & 유지 원료'],
     ['additive', '요주의 식품첨가물']
   ].filter(([k]) => td[k]).map(([k, label]) => `
@@ -1105,7 +1105,7 @@ function renderGuideBox() {
       <div class="metric-guide-items">
         <p><b>PPR</b> 단백질(g) ÷ (가격 ÷ 1,000). 1,000원당 단백질량으로, 8.0 이상이면 A등급입니다.</p>
         <p><b>CPD</b> 단백질(g) ÷ (열량 ÷ 100). 100kcal당 단백질량으로, 12.0 이상이면 A등급입니다. 5.5는 식약처 '고단백' 표시의 열량 기준입니다.</p>
-        <p><b>NPI</b> 단백질 × 원물 품질 가중치 × (1 − 유해요소 감점) + 식이섬유 보너스. 25 이상이면 A등급입니다.</p>
+        <p><b>NPI</b> 단백질 × 원료 품질 가중치 × (1 − 유해요소 감점) + 식이섬유 보너스. 25 이상이면 A등급입니다.</p>
       </div>
     </details>`;
 }
@@ -1188,8 +1188,8 @@ async function openCompareModal() {
           ${row('종합 등급', items.map(m => `<td>${m.grade_eligible === false ? '<span class="tag tag-hold">보류</span>' : `<span class="grade-stamp grade-${m.grade} compare-stamp">${m.grade}</span>`}</td>`).join(''))}
           ${row('가격', items.map(m => `<td><strong>${Number(m.price_krw).toLocaleString()}원</strong>${m.price_krw_status === 'estimated' ? ' (추정)' : ''}</td>`).join(''))}
           ${row('PPR (가성비)', items.map(m => `<td class="compare-strong">${m.ppr}</td>`).join(''))}
-          ${row('CPD (밀도)', items.map(m => `<td>${m.cpd}</td>`).join(''))}
-          ${row('NPI (실질g)', items.map(m => `<td>${m.npi}</td>`).join(''))}
+          ${row('CPD (칼로리 대비)', items.map(m => `<td>${m.cpd}</td>`).join(''))}
+          ${row('NPI (실질 단백질)', items.map(m => `<td>${m.npi}</td>`).join(''))}
           ${row('단백질', items.map(m => `<td><strong>${fmtValue(m.protein_g, m.protein_g_status, 'g')}</strong></td>`).join(''))}
           ${row('열량', items.map(m => `<td>${fmtValue(m.kcal, m.kcal_status, 'kcal')}</td>`).join(''))}
           ${row('나트륨', items.map(m => `<td>${fmtValue(m.sodium_mg, m.sodium_mg_status, 'mg')}</td>`).join(''))}
@@ -1285,7 +1285,7 @@ async function submitReport() {
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error(`상태 ${res.status}`);
-    announce(el.reportFormStatus, '접수됐습니다. 공식 영양표를 재확인해 반영하겠습니다.');
+    announce(el.reportFormStatus, '접수됐습니다. 공식 영양성분표를 재확인해 반영하겠습니다.');
     setTimeout(() => el.sheetReport.close(), 1200);
   } catch (err) {
     console.warn('제보 전송 실패:', err);
