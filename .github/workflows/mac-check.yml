@@ -1,0 +1,42 @@
+# 임시 — 맥에서도 돌게 고친 것을 진짜 맥과 진짜 Windows 에서 한 번 확인한다. 확인이 끝나면 이 파일은 지운다.
+# 이 파일을 고친 커밋에서만 돈다. 비밀값은 쓰지 않고, 저장소에 쓰는 권한도 없다.
+name: 맥 확인(임시)
+on:
+  push:
+    branches: [claude/determined-volta-80y7ah]
+    paths: ['.github/workflows/mac-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: mac-check
+  cancel-in-progress: true
+env:
+  BASE: '77207d38f503280b427a1eb9c44c76dd700a67da'   # 고치기 전
+jobs:
+  suites:
+    name: 시험 묶음 (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 고친 뒤
+        run: |
+          npm test 2>&1 | tail -n 12
+          if [ "$RUNNER_OS" = macOS ]; then
+            export PATH="$(dirname "$(command -v node)"):/usr/bin:/bin"; command -v python || echo 'python 이라는 이름은 없다'
+            npm run -s serve > ../serve.log 2>&1 & sleep 4; curl -fsI http://127.0.0.1:8080/ | head -n 2; kill %1; tail -n 3 ../serve.log
+          fi
+      - name: 고치기 전
+        run: |
+          git fetch -q --depth 1 origin "$BASE" && git worktree add ../base FETCH_HEAD >/dev/null 2>&1; cd ../base
+          npm test 2>&1 | tail -n 12 || true
