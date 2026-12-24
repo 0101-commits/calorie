@@ -326,7 +326,7 @@ export function computePW(item, categoryMedianPpr = null, rules = DEFAULT_RULES)
   const ppr = computePPR(protein, item.price_krw);
   if (categoryMedianPpr !== null && ppr < categoryMedianPpr) {
     score += R.W6_below_median_ppr;
-    breakdown.push({ code: 'W6', score: R.W6_below_median_ppr, reason: '동일 카테고리 가성비(PPR) 중위수 미달' });
+    breakdown.push({ code: 'W6', score: R.W6_below_median_ppr, reason: '같은 분류의 중간값보다 가성비(PPR)가 낮음' });
   }
 
   score = Math.min(100, Math.max(0, score));
@@ -338,7 +338,7 @@ export function computePW(item, categoryMedianPpr = null, rules = DEFAULT_RULES)
     label = `워싱 의심 ${score}`;
   } else if (score > R.tiers.verified_max) {
     tier = 'conditional';
-    label = '조건부';
+    label = '기준 일부 충족';
   }
 
   return { score, tier, label, breakdown, claimStrength };

@@ -1359,7 +1359,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -2437,7 +2437,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -2700,7 +2700,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -3651,7 +3651,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -3987,7 +3987,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -6566,7 +6566,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -6736,7 +6736,7 @@
     "npi_grade": "C",
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -7935,7 +7935,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -9285,7 +9285,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -10004,7 +10004,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -10448,7 +10448,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -11309,7 +11309,7 @@
     "npi_grade": "B",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -11324,7 +11324,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -11661,7 +11661,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -11751,7 +11751,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -12014,7 +12014,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -13406,7 +13406,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -13486,7 +13486,7 @@
     "npi_grade": "C",
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -13841,7 +13841,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -15235,7 +15235,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -17433,7 +17433,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -17523,7 +17523,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -17692,7 +17692,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -18024,7 +18024,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -19197,7 +19197,7 @@
     "npi_grade": "B",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -19212,7 +19212,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -19830,7 +19830,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -19925,7 +19925,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -21620,7 +21620,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -22480,7 +22480,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -22570,7 +22570,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -24093,7 +24093,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -24182,7 +24182,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -24271,7 +24271,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -24445,7 +24445,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -24535,7 +24535,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -24783,7 +24783,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -25128,7 +25128,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -25832,7 +25832,7 @@
     "npi_grade": "C",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -25847,7 +25847,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -27161,7 +27161,7 @@
     "npi_grade": "A",
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -27431,7 +27431,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -27760,7 +27760,7 @@
     "npi_grade": "C",
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -27860,7 +27860,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -28200,7 +28200,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -28459,7 +28459,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -28721,7 +28721,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -29862,7 +29862,7 @@
     "npi_grade": "A",
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -30128,7 +30128,7 @@
     "npi_grade": "C",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -30143,7 +30143,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -31563,7 +31563,7 @@
     "npi_grade": "A",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -31578,7 +31578,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -31691,7 +31691,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -32652,7 +32652,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -32754,7 +32754,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -33267,7 +33267,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -33357,7 +33357,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -33522,7 +33522,7 @@
     "npi_grade": "A",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -33537,7 +33537,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -33623,7 +33623,7 @@
     "npi_grade": "A",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -33638,7 +33638,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -33809,7 +33809,7 @@
     "npi_grade": "A",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -33824,7 +33824,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -34005,7 +34005,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -34174,7 +34174,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -34439,7 +34439,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -34534,7 +34534,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -34708,7 +34708,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -34803,7 +34803,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -34977,7 +34977,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -35230,7 +35230,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -35405,7 +35405,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -35745,7 +35745,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -35998,7 +35998,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -38145,7 +38145,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -38247,7 +38247,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -38439,7 +38439,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -38631,7 +38631,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -38808,7 +38808,7 @@
     "npi_grade": "D",
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -38898,7 +38898,7 @@
     "npi_grade": "D",
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -39003,7 +39003,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -39098,7 +39098,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -39300,7 +39300,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -39500,7 +39500,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -39698,7 +39698,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -41291,7 +41291,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -41394,7 +41394,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -42091,7 +42091,7 @@
     "npi_grade": "D",
     "pw": 25,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -42106,7 +42106,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -42450,7 +42450,7 @@
     "npi_grade": "A",
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -43346,7 +43346,7 @@
     "npi_grade": null,
     "pw": 40,
     "pw_tier": "conditional",
-    "pw_label": "조건부",
+    "pw_label": "기준 일부 충족",
     "pw_breakdown": [
       {
         "code": "W1",
@@ -44762,7 +44762,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -44852,7 +44852,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -47564,7 +47564,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -47658,7 +47658,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -47755,7 +47755,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -47854,7 +47854,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
@@ -48139,7 +48139,7 @@
       {
         "code": "W6",
         "score": 10,
-        "reason": "동일 카테고리 가성비(PPR) 중위수 미달"
+        "reason": "같은 분류의 중간값보다 가성비(PPR)가 낮음"
       }
     ],
     "claim_strength": "strong",
