@@ -98,6 +98,10 @@ export function validateMenuQA(menu, existingIds = new Set()) {
     errors.push({ rule: 'R5', message: `출처 URL 이 재확인 가능한 형식이 아닙니다(${menu.source_url}).` });
   }
 
+  if (menu.image_url && !/^https?:\/\//i.test(menu.image_url)) {
+    errors.push({ rule: 'R5', message: `사진 주소(image_url)는 http(s) 로 시작해야 합니다(${menu.image_url}).` });
+  }
+
   return {
     valid: errors.length === 0,
     errors,

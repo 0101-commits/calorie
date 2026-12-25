@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 API_KEY = os.environ.get('DATA_GO_KR_API_KEY')
 if not API_KEY:
     raise SystemExit('DATA_GO_KR_API_KEY 환경변수가 필요합니다. .env 를 로드하거나 export 후 실행하세요.')
-BASE_URL = 'http://apis.data.go.kr/1471000/FoodNtrCpntDbInfo02/getFoodNtrCpntDbInq02'
+BASE_URL = 'https://apis.data.go.kr/1471000/FoodNtrCpntDbInfo02/getFoodNtrCpntDbInq02'
 
 # Junk food keywords to massively expand comparison DB (D-grade targets)
 SEARCH_QUERIES = [

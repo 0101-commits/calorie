@@ -84,6 +84,7 @@ js/
   combo.js              조합 생성·제약·다양성
   clean_radar.js        원재료 사전(41종)·4단계 분류·teardown·흡수 속도 분류
   search.js  scan.js  qa.js
+  vendor/zxing.min.js   바코드 인식(@zxing/library 0.21.3, 라이선스 vendor/zxing.LICENSE) — 바깥 주소 대신 저장소에 둔 판
 rules/rule_v1.1.json    룰 단일 원천 (지표·페널티·워싱·추천·타이밍·enum·신선도)
 data/
   seed.json             원본 데이터 (826건)
@@ -98,7 +99,7 @@ scripts/
   audit_ingredients.js        원재료 전수 점검(제품명 불일치·복사·단백질 원천 없음)
   purge_copied_ingredients.js 복사된 원재료 격리 + 재확인 큐 적재
   collect_ingredients.js      식품안전나라 C005 로 원재료 재수집(야간 창에서만 응답)
-worker/worker.js        /api/barcode /report /submit /identify /health
+worker/worker.js        /api/barcode /report /submit /health (켜기 전에 시크릿 IP_SALT 필요)
 migrations/002_schema_v2.sql   D1 스키마 v2
 ```
 

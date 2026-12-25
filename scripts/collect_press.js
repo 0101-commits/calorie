@@ -13,6 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import puppeteer from 'puppeteer';
+import { articleLinks, sameHost } from './press_guard.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.join(__dirname, '..');
@@ -151,15 +152,20 @@ async function collectOne(browser, source, dictionary) {
       console.warn(`  ${source.name}: HTTP ${res.status()} — 중단`);
       return out;
     }
+    if (!sameHost(page.url(), source.url)) {
+      console.warn(`  ${source.name}: 다른 주소로 넘어가 건너뜀`);
+      return out;
+    }
     await sleep(3000);
 
-    // 목록에서 기사 링크 수집
-    const links = await page.evaluate(() => {
+    // 목록에서 기사 링크 수집 — 같은 회사 주소만 연다
+    const found = await page.evaluate(() => {
       const hrefs = [...document.querySelectorAll('a')]
         .map(a => a.href)
         .filter(h => h && /view|detail|articleCode|\?id=|\/news\//i.test(h));
       return [...new Set(hrefs)];
     });
+    const links = articleLinks(found, source.url);
     console.log(`  ${source.name}: 기사 링크 ${links.length}개`);
 
     // 개별 기사 링크가 없고 목록 본문에 제목이 다 실리는 사이트가 있다(이마트24).
@@ -186,6 +192,7 @@ async function collectOne(browser, source, dictionary) {
           console.warn(`  ${source.name}: HTTP ${r2.status()} — 중단`);
           break;
         }
+        if (!sameHost(page.url(), source.url)) continue;   // 다른 주소로 넘어간 글은 읽지 않는다
         await sleep(1500);
         const info = await page.evaluate(() => ({
           title: document.title,
