@@ -9,8 +9,8 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 
-const calorieDir = 'C:\\Users\\cgpar\\calorie';
-const outputDir = 'C:\\Users\\cgpar\\.gemini\\antigravity-cli\\brain\\b7c02a28-6a17-4a91-8abf-137e31278e23\\scratch\\audit';
+const calorieDir = path.join(__dirname, '..');
+const outputDir = path.join(__dirname, 'audit');
 
 if (!fs.existsSync(outputDir)) {
   fs.mkdirSync(outputDir, { recursive: true });

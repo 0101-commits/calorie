@@ -25,12 +25,47 @@ on:
         default: 'all'
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 jobs:
-  refresh:
+  # 바깥 웹페이지를 크롬으로 여는 일은 쓰기 권한·시크릿이 없는 작업에서 따로 한다.
+  # 결과는 파일 하나(press_prices.json)로만 넘기고, 커밋하는 작업이 모양을 확인한다.
+  press:
+    name: 보도자료 가격 수집 (주 1회)
+    if: github.event.schedule == '0 5 * * 1' || github.event.inputs.job == 'detect' || github.event.inputs.job == 'all'
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          check-latest: true
+
+      # npm ci 없이는 node_modules 에 puppeteer 가 없어 import 가 실패했다(매주 월요일 ERR_MODULE_NOT_FOUND)
+      - name: 수집
+        run: |
+          npm ci
+          npx puppeteer browsers install chrome
+          node scripts/collect_press.js
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: press-prices
+          path: data/press_prices.json
+          if-no-files-found: error
+          retention-days: 7
+
+  refresh:
+    needs: press
+    # press 는 주 1회만 돈다. 건너뛰었거나 실패해도 나머지 갱신은 한다(실패는 실행 결과에 남는다).
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # 변경분 커밋
+      actions: write    # Pages 배포 깨우기
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -69,13 +104,16 @@ jobs:
           fi
           node scripts/collect_ingredients.js --limit=200
 
-      - name: 보도자료 가격 수집 (주 1회)
-        if: github.event.schedule == '0 5 * * 1' || github.event.inputs.job == 'detect' || github.event.inputs.job == 'all'
-        # npm ci 없이는 node_modules 에 puppeteer 가 없어 import 가 실패했다(매주 월요일 ERR_MODULE_NOT_FOUND)
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: needs.press.result == 'success'
+        with:
+          name: press-prices
+          path: ${{ runner.temp }}/press
+
+      - name: 보도자료 가격 확인·반영 (주 1회)
+        if: needs.press.result == 'success'
         run: |
-          npm ci
-          npx puppeteer browsers install chrome
-          node scripts/collect_press.js
+          node scripts/press_guard.js "$RUNNER_TEMP/press/press_prices.json"
           node scripts/apply_press_prices.js
 
       - name: 정규화 · 빌드 (게이트 G1·G2·G3·G5)
@@ -109,4 +147,5 @@ jobs:
         if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run "Deploy to GitHub Pages" --ref "${{ github.ref_name }}"
+          REF_NAME: ${{ github.ref_name }}
+        run: gh workflow run "Deploy to GitHub Pages" --ref "$REF_NAME"

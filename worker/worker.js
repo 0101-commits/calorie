@@ -27,9 +27,54 @@ function json(body, status, headers) {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
+const MAX_BODY_BYTES = 16 * 1024;
+const MAX_ID = 80;
+// index.html 의 신고 사유(#report-reason)와 같은 값이다.
+const REPORT_REASONS = ['nutrition_error', 'price_error', 'renewal', 'discontinued', 'other'];
+
+/** 비어 있거나 max 자 이하의 글자인지 */
+function textOk(v, max) {
+  return v === undefined || v === null || (typeof v === 'string' && v.length <= max);
+}
+
+/** 쓰는 창구 앞에서 횟수를 센다. 셀 수 없으면 닫는다(503). 막을 때만 응답을 돌려준다. */
+async function writeLimited(request, env, scope, cors) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  try {
+    const { success } = await env.WRITE_LIMITER.limit({ key: `${scope}:${ip}` });
+    if (success) return null;
+    return json({ error: 'rate_limited', message: '요청이 많습니다. 잠시 후 다시 시도해 주세요.' }, 429, cors);
+  } catch (err) {
+    console.error('횟수 제한을 쓸 수 없습니다:', err);
+    return json({ error: 'limiter_unavailable', message: '접수 창구를 잠시 쓸 수 없습니다.' }, 503, cors);
+  }
+}
+
+/** 본문을 정해진 크기까지만 읽는다. 반환: { body } 또는 { error: Response } */
+async function readBody(request, cors) {
+  const chunks = [];
+  let size = 0;
+  const reader = request.body ? request.body.getReader() : null;
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return { error: json({ error: 'too_large', message: '보낸 내용이 너무 깁니다.' }, 413, cors) };
+    }
+    chunks.push(value);
+  }
+  try {
+    const body = JSON.parse(await new Blob(chunks).text());
+    if (body && typeof body === 'object') return { body };
+  } catch (err) { /* 아래에서 400 으로 답한다 */ }
+  return { error: json({ error: 'bad_request', message: '보낸 내용을 읽을 수 없습니다.' }, 400, cors) };
+}
+
 /** IP 를 그대로 저장하지 않는다 — 같은 제보자 판별에 필요한 만큼만 해시로 남긴다. */
 async function hashIp(ip, salt) {
-  const data = new TextEncoder().encode(`${salt || 'protein-radar'}:${ip || 'anonymous'}`);
+  const data = new TextEncoder().encode(`${salt}:${ip || 'anonymous'}`);
   const digest = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(digest)).slice(0, 12)
     .map(b => b.toString(16).padStart(2, '0')).join('');
@@ -52,9 +97,12 @@ export default {
       if (path === '/api/barcode') {
         const barcode = url.searchParams.get('code');
         if (!barcode) return json({ error: '바코드 번호가 누락되었습니다.' }, 400, cors);
+        if (!textOk(barcode, MAX_ID)) return json({ error: '바코드 번호가 너무 깁니다.' }, 400, cors);
         if (!hasDb) {
           return json({ error: 'db_unavailable', message: '조회 서버가 아직 연결되지 않았습니다.' }, 503, cors);
         }
+        const limited = await writeLimited(request, env, 'barcode', cors);   // 조회 기록을 남긴다
+        if (limited) return limited;
 
         const row = await env.DB.prepare('SELECT * FROM menus WHERE barcode = ?').bind(barcode).first();
         ctx.waitUntil(
@@ -67,9 +115,16 @@ export default {
 
       // 2. 오류 정정·이의제기 접수
       if (path === '/api/report' && request.method === 'POST') {
-        const body = await request.json();
-        const { menu_id, barcode, reason, detail } = body || {};
+        const limited = await writeLimited(request, env, 'report', cors);
+        if (limited) return limited;
+        const { body, error } = await readBody(request, cors);
+        if (error) return error;
+        const { menu_id, barcode, reason, detail } = body;
         if (!reason) return json({ error: 'reason 은 필수입니다.' }, 400, cors);
+        if (!REPORT_REASONS.includes(reason)) return json({ error: 'reason 은 정해진 값이어야 합니다.' }, 400, cors);
+        if (!textOk(menu_id, MAX_ID) || !textOk(barcode, MAX_ID) || !textOk(detail, 1000)) {
+          return json({ error: '글자 수가 너무 많거나 형식이 다릅니다.' }, 400, cors);
+        }
         if (!menu_id && !barcode) {
           return json({ error: 'menu_id 또는 barcode 중 하나는 필요합니다.' }, 400, cors);
         }
@@ -87,70 +142,30 @@ export default {
 
       // 3. 사진 제보 접수
       if (path === '/api/submit' && request.method === 'POST') {
-        const body = await request.json();
-        const { image_hash, nickname, parsed_json } = body || {};
+        const limited = await writeLimited(request, env, 'submit', cors);
+        if (limited) return limited;
+        const { body, error } = await readBody(request, cors);
+        if (error) return error;
+        const { image_hash, nickname, parsed_json } = body;
+        const parsedText = JSON.stringify(parsed_json || {});
+        if (!textOk(image_hash, 128) || !textOk(nickname, 40) || parsedText.length > 4096) {
+          return json({ error: '글자 수가 너무 많거나 형식이 다릅니다.' }, 400, cors);
+        }
         if (!hasDb) {
           return json({ error: 'db_unavailable', message: '제보 창구가 아직 연결되지 않았습니다.' }, 503, cors);
+        }
+        // 정해 둔 소금값 없이 만든 해시는 되짚을 수 있으므로 저장하지 않는다.
+        if (!env.IP_SALT) {
+          console.error('IP_SALT 가 없습니다.');
+          return json({ error: 'not_configured', message: '제보 창구가 아직 준비되지 않았습니다.' }, 503, cors);
         }
 
         const ipHash = await hashIp(request.headers.get('CF-Connecting-IP'), env.IP_SALT);
         await env.DB.prepare(
           'INSERT INTO submissions (image_hash, nickname, ip_hash, parsed_json, status) VALUES (?, ?, ?, ?, ?)'
-        ).bind(image_hash || null, nickname || '익명', ipHash, JSON.stringify(parsed_json || {}), '대기').run();
+        ).bind(image_hash || null, nickname || '익명', ipHash, parsedText, '대기').run();
 
         return json({ success: true, message: '제보가 접수되었습니다.' }, 200, cors);
-      }
-
-      // 3-b. 사진 식별 — 패키지·메뉴판 사진에서 브랜드·제품명 후보를 뽑는다.
-      //      프랜차이즈는 바코드가 없어 이 경로가 유일한 식별 수단이다(기획서 §2.7 ③).
-      //      사진은 식별 후 즉시 버린다. 저장하지 않는다.
-      if (path === '/api/identify' && request.method === 'POST') {
-        if (!env || !env.ANTHROPIC_API_KEY) {
-          return json({ error: 'vision_unavailable', message: '사진 식별이 아직 연결되지 않았습니다.' }, 503, cors);
-        }
-        const body = await request.json();
-        const { image_base64, media_type } = body || {};
-        if (!image_base64) return json({ error: 'image_base64 는 필수입니다.' }, 400, cors);
-
-        const prompt = [
-          '이 사진은 한국 편의점 또는 외식 프랜차이즈 제품의 패키지·메뉴판이다.',
-          '보이는 그대로만 읽어라. 추측하지 마라.',
-          'JSON 하나만 출력한다: {"brand": string|null, "name": string|null, "size": string|null, "confidence": number}',
-          'confidence 는 0~1. 글자가 흐리거나 일부만 보이면 0.6 미만으로 낮춰라.'
-        ].join('\n');
-
-        const res = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            'x-api-key': env.ANTHROPIC_API_KEY,
-            'anthropic-version': '2023-06-01'
-          },
-          body: JSON.stringify({
-            model: 'claude-sonnet-5',
-            max_tokens: 300,
-            messages: [{
-              role: 'user',
-              content: [
-                { type: 'image', source: { type: 'base64', media_type: media_type || 'image/jpeg', data: image_base64 } },
-                { type: 'text', text: prompt }
-              ]
-            }]
-          })
-        });
-
-        if (!res.ok) {
-          return json({ error: 'vision_failed', message: `식별 실패 (HTTP ${res.status})` }, 502, cors);
-        }
-        const data = await res.json();
-        const text = (data.content || []).map(c => c.text || '').join('');
-        let parsed = null;
-        try {
-          parsed = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-        } catch (e) {
-          return json({ error: 'vision_parse_failed', raw: text.slice(0, 200) }, 502, cors);
-        }
-        return json({ success: true, result: parsed }, 200, cors);
       }
 
       // 4. 헬스체크 — D1 연결 여부를 그대로 보고한다.
@@ -160,7 +175,8 @@ export default {
 
       return json({ error: 'Not Found' }, 404, cors);
     } catch (err) {
-      return json({ error: 'internal_error', message: err.message }, 500, cors);
+      console.error(err);
+      return json({ error: 'internal_error', message: '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' }, 500, cors);
     }
   }
 };

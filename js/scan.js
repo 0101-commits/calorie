@@ -2,7 +2,8 @@
 // 기획안 v2.0 P2 — BarcodeDetector 미지원 브라우저용 ZXing 폴백을 추가한다.
 // (이전에는 미지원 시 '데모 바코드 선택'으로 넘어가 실사용이 불가능했다.)
 
-const ZXING_CDN = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+// 바깥 주소의 코드를 실행하지 않도록 저장소에 넣어 둔 판을 쓴다(@zxing/library 0.21.3).
+const ZXING_SRC = new URL('./vendor/zxing.min.js', import.meta.url).href;
 
 let zxingLoadPromise = null;
 
@@ -14,7 +15,7 @@ function loadZXing() {
 
   zxingLoadPromise = new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = ZXING_CDN;
+    s.src = ZXING_SRC;
     s.async = true;
     s.onload = () => resolve(window.ZXing || null);
     s.onerror = () => {

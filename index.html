@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 저장소 안의 코드만 실행한다. 접수 서버(PR_API_BASE)를 켤 때는 connect-src 에 그 주소를 더한다 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>프로틴레이더 | 외식·편의점 단백질 가성비 & 영양 검증</title>
   <meta name="description" content="외식 프랜차이즈·편의점 메뉴의 단백질 가성비·영양 검증 및 개인 맞춤 추천 서비스">
   <link rel="stylesheet" href="css/seed/seed.css">
@@ -355,7 +357,7 @@
         </div>
         <div class="form-field" style="margin-bottom:16px;">
           <label class="field-label">상세 내용 (선택)</label>
-          <input type="text" id="report-detail" class="form-input" placeholder="예: 단백질 17g이 아니라 21g입니다">
+          <input type="text" id="report-detail" class="form-input" maxlength="1000" placeholder="예: 단백질 17g이 아니라 21g입니다">
         </div>
         <p class="form-status" id="report-form-status" role="status" aria-live="polite"></p>
         <button class="btn btn-brand" id="btn-submit-report" type="button">제출하기</button>

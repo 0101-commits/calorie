@@ -15,5 +15,10 @@ test('npm run serve 는 python3 만 있어도 서버를 띄운다', { skip: proc
   fs.writeFileSync(path.join(bin, 'python3'), '#!/bin/sh\necho "python3 $*"\n', { mode: 0o755 });
   const out = execFileSync('/bin/sh', ['-c', serve], { env: { PATH: bin }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   fs.rmSync(bin, { recursive: true, force: true });
-  assert.equal(out.trim(), 'python3 -m http.server 8080');
+  // 저장소 폴더째 내놓으므로 내 컴퓨터에서만 열리게 한다
+  assert.equal(out.trim(), 'python3 -m http.server 8080 --bind 127.0.0.1');
+});
+
+test('npm run serve 의 모든 명령이 내 컴퓨터에서만 연다', () => {
+  for (const cmd of serve.split('||')) assert.match(cmd, /http\.server 8080 --bind 127\.0\.0\.1\s*$/);
 });
