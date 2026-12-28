@@ -5,366 +5,308 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- 저장소 안의 코드만 실행한다. 접수 서버(PR_API_BASE)를 켤 때는 connect-src 에 그 주소를 더한다 -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>프로틴레이더 | 외식·편의점 단백질 가성비 & 영양 검증</title>
-  <meta name="description" content="외식 프랜차이즈·편의점 메뉴의 단백질 가성비·영양 검증 및 개인 맞춤 추천 서비스">
-  <link rel="stylesheet" href="css/seed/seed.css">
-  <link rel="stylesheet" href="css/app.css?v=2.0">
+  <title>프로틴레이더, 편의점과 외식 단백질 비교</title>
+  <meta name="description" content="편의점, 외식, 마트 상품의 값과 단백질을 비교하고 한 끼를 골라 주는 서비스">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/app.css?v=3.0">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- 헤더 -->
-    <header class="header">
-      <a href="#" class="brand-title" id="nav-brand">
-        <span>⚡ 프로틴레이더</span>
-      </a>
-      <div class="data-freshness" id="data-freshness"></div>
-    </header>
-
-    <!-- 탭 1: 홈 (Home) -->
-    <main id="tab-home" class="tab-content active">
-      <!-- 검색창 -->
-      <div class="search-box">
-        <label class="sr-only" for="home-search-input">제품·브랜드 검색</label>
-        <input type="search" id="home-search-input" class="search-input" placeholder="브랜드·제품명 검색 · 초성도 됩니다">
-      </div>
-      <button class="btn btn-brand btn-scan" id="home-scan-btn" type="button">바코드 스캔</button>
-
-      <!-- 퀵 필터 칩 -->
-      <div class="chip-scroll">
-        <button class="chip active" type="button" aria-pressed="true" data-home-filter="all">추천</button>
-        <button class="chip" type="button" aria-pressed="false" data-home-filter="best_ppr">가성비</button>
-        <button class="chip" type="button" aria-pressed="false" data-home-filter="best_cpd">칼로리 대비 단백질</button>
-        <button class="chip" type="button" aria-pressed="false" data-home-filter="best_npi">실질 단백질</button>
-      </div>
-
-      <!-- 이번 주 신상 레이더 섹션 -->
-      <div class="section-head">
-        <span class="section-title">이번 주 새로 확인한 메뉴</span>
-        <span class="section-sub" id="new-items-count"></span>
-      </div>
-      <div id="new-items-container">
-        <!-- JS로 렌더링 -->
-      </div>
-
-      <!-- 추천 하이라이트 -->
-      <div class="section-head">
-        <span class="section-title">지금 주목할 고단백 식품</span>
-        <span class="section-sub">실시간 랭킹 기준</span>
-      </div>
-      <div id="home-recommend-container">
-        <!-- JS로 렌더링 -->
-      </div>
-
-      <!-- 프로틴 워싱 주의 섹션 -->
-      <div class="section-head" style="margin-top: 24px;">
-        <span class="section-title" style="color: var(--bad);">🚨 이번 주 프로틴 워싱 주의</span>
-        <span class="section-sub">단백질 마케팅 함정</span>
-      </div>
-      <div id="washing-alert-container">
-        <!-- JS로 렌더링 -->
-      </div>
-
-      <div class="footer-policy">
-        <a id="btn-open-policy">이용약관 및 면책조항 · 식품표시기준 원천고지</a>
-      </div>
-    </main>
-
-    <!-- 탭 2: 랭킹 (Ranking) -->
-    <main id="tab-ranking" class="tab-content">
-      <!-- 모드: 비교 기준이 다른 채널을 섞지 않는다 -->
-      <div class="segment-control mode-control">
-        <button class="segment-btn active" type="button" aria-pressed="true" data-ranking-mode="store">지금 매장에서</button>
-        <button class="segment-btn" type="button" aria-pressed="false" data-ranking-mode="stock">대용량 구매</button>
-      </div>
-      <p class="ranking-mode-note" id="ranking-mode-note">편의점·프랜차이즈 · 1개 판매 단위 가격 기준</p>
-
-      <div class="segment-control">
-        <button class="segment-btn active" type="button" aria-pressed="true" data-segment="all">전체</button>
-        <button class="segment-btn" type="button" aria-pressed="false" data-segment="recent">최근 확인분</button>
-      </div>
-
-      <!-- 정렬 기준 칩 (PPR, CPD, NPI) -->
-      <div class="chip-scroll" id="ranking-sort-chips">
-        <button class="chip active" type="button" aria-pressed="true" data-sort="ppr">가성비 (PPR)</button>
-        <button class="chip" type="button" aria-pressed="false" data-sort="per100g" hidden>단백질 100g당 가격</button>
-        <button class="chip" type="button" aria-pressed="false" data-sort="cpd">칼로리 대비 단백질 (CPD)</button>
-        <button class="chip" type="button" aria-pressed="false" data-sort="npi">실질 단백질 (NPI)</button>
-      </div>
-
-      <!-- 랭킹 정렬 안내 툴팁 바 -->
-      <div class="ranking-sort-tip" id="ranking-sort-tip">
-        <span class="sort-tip-icon">💡</span>
-        <span class="sort-tip-text" id="ranking-sort-tip-text">
-          <strong>PPR (가성비) 순:</strong> 1,000원당 단백질(g)이 많은 순서로 정렬합니다.
-        </span>
-      </div>
-
-      <!-- 채널 및 가격/성분 필터 칩 -->
-      <div class="chip-scroll" id="ranking-filter-chips">
-        <button class="chip active" type="button" aria-pressed="true" data-filter="all">전체</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="clean">안심 원료만</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="verified">검증 고단백만</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="under5k">5천원 이하</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="alt_sweetener">대체당만 사용</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="fast_absorb">빠른 흡수</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="cvs" data-mode-only="store">편의점</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="fr" data-mode-only="store">외식</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="mart" data-mode-only="stock" hidden>마트</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="online" data-mode-only="stock" hidden>식단몰</button>
-        <button class="chip" type="button" aria-pressed="false" data-filter="hold">정보 부족만</button>
-      </div>
-
-      <p class="ranking-count" id="ranking-count" role="status" aria-live="polite"></p>
-
-      <!-- 랭킹 리스트 컨테이너 -->
-      <div id="ranking-list-container">
-        <!-- JS 렌더링 -->
-      </div>
-      <button class="btn btn-more" id="ranking-more" type="button" hidden></button>
-    </main>
-
-    <!-- 탭 3: 내 기준 (My Criterion) -->
-    <main id="tab-calc" class="tab-content">
-      <!-- 프리셋 칩 -->
-      <div class="section-head" style="margin-top:0;">
-        <span class="section-title">내 기준 맞춤 추천</span>
-        <span class="section-sub">기기에만 저장됨</span>
-      </div>
-      <div class="chip-scroll" id="preset-chips">
-        <button class="chip active" data-preset="diet_female">다이어트 여성 표준</button>
-        <button class="chip" data-preset="lean_male">린매스업 남성 표준</button>
-        <button class="chip" data-preset="bulk_male">벌크업 남성 표준</button>
-      </div>
-
-      <!-- 타이밍 칩 — 오늘 언제 먹는지. 기본은 미선택이고, 고른 칩을 다시 누르면 해제된다. -->
-      <div class="section-head">
-        <span class="section-title">오늘 언제 먹나요?</span>
-        <span class="section-sub">선택은 저장하지 않습니다</span>
-      </div>
-      <div class="chip-scroll" id="timing-chips">
-        <button class="chip" type="button" aria-pressed="false" data-timing="pre">운동 전</button>
-        <button class="chip" type="button" aria-pressed="false" data-timing="post">운동 후</button>
-        <button class="chip" type="button" aria-pressed="false" data-timing="rest">운동 안 한 날</button>
-      </div>
-
-      <!-- 사용자 신체 및 목표 입력 폼 -->
-      <div class="form-grid">
-        <div class="form-field">
-          <label class="field-label">성별 / 나이</label>
-          <div style="display:flex; gap:6px;">
-            <select id="input-gender" class="form-select" style="flex:1;">
-              <option value="female">여성</option>
-              <option value="male">남성</option>
-            </select>
-            <input type="number" id="input-age" class="form-input" style="flex:1;" value="28" min="15" max="80">
-          </div>
-        </div>
-        <div class="form-field">
-          <label class="field-label">키 / 체중</label>
-          <div style="display:flex; gap:6px;">
-            <input type="number" id="input-height" class="form-input" style="flex:1;" value="162" placeholder="cm">
-            <input type="number" id="input-weight" class="form-input" style="flex:1;" value="54" placeholder="kg">
-          </div>
-        </div>
-        <div class="form-field">
-          <label class="field-label">활동 수준</label>
-          <select id="input-activity" class="form-select">
-            <option value="sedentary">거의 안 움직여요 (1.20)</option>
-            <option value="light">가볍게 주 1~2회 (1.375)</option>
-            <option value="moderate" selected>보통 주 3~4회 (1.55)</option>
-            <option value="heavy">많이 주 5~6회 (1.725)</option>
-            <option value="extreme">매우 많이 (1.90)</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label class="field-label">운동 목적</label>
-          <select id="input-goal" class="form-select">
-            <option value="diet" selected>다이어트 (체중 감량)</option>
-            <option value="lean_mass">린매스업 (근육 증가)</option>
-            <option value="bulk_up">벌크업 (고칼로리)</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label class="field-label">끼니 선택</label>
-          <select id="input-meal" class="form-select">
-            <option value="breakfast">아침 (25%)</option>
-            <option value="lunch" selected>점심 (35%)</option>
-            <option value="dinner">저녁 (30%)</option>
-            <option value="snack">간식 (10%)</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label class="field-label">한 끼 예산 상한</label>
-          <select id="input-budget" class="form-select">
-            <option value="5000">5,000원 이하</option>
-            <option value="8000" selected>8,000원 이하</option>
-            <option value="9000">9,000원 이하</option>
-            <option value="12000">12,000원 이하</option>
-            <option value="20000">제한 없음</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- 타깃 요약 배너 -->
-      <div class="target-banner">
-        <div class="target-title">
-          <span id="target-title-text">오늘 점심 한 끼 목표</span>
-          <span id="target-tdee-badge" style="background:#ffedd5; padding:2px 8px; border-radius:12px; font-size:11px;">TDEE 1,980 kcal</span>
-        </div>
-        <div class="target-numbers" id="target-numbers-text" role="status" aria-live="polite">
-          693 kcal · 단백질 38g · 나트륨 700mg 이하
-        </div>
-        <div class="target-formula" id="target-formula-text">
-          BMR 1,277 × 1.55 × 0.80 × 0.35 (Mifflin-St Jeor 식약처 기준)
-        </div>
-        <div class="target-basis" id="target-basis-text" hidden></div>
-      </div>
-
-      <!-- 단품 5 vs 조합 5 세그먼트 -->
-      <div class="segment-control">
-        <button class="segment-btn active" data-calc-mode="single">단품 추천 Top 5</button>
-        <button class="segment-btn" data-calc-mode="combo">편의점 한 끼 조합 Top 5</button>
-      </div>
-
-      <!-- 맞춤 추천 리스트 -->
-      <div id="calc-result-container">
-        <!-- JS 렌더링 -->
-      </div>
-    </main>
-
-    <!-- 하단 고정 탭바 -->
-    <nav class="tab-bar" role="tablist" aria-label="주요 화면">
-      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="home">
-        <span class="tab-icon">🏠</span>
-        <span>홈</span>
+  <header class="topbar">
+    <a href="#" class="brand" id="nav-brand">프로틴레이더</a>
+    <nav class="tabs" aria-label="주요 화면">
+      <button class="tab-btn active" type="button" aria-current="page" data-tab="home">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></svg><span>홈</span>
       </button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="ranking">
-        <span class="tab-icon">🏆</span>
-        <span>랭킹</span>
+      <button class="tab-btn" type="button" data-tab="ranking">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg><span>랭킹</span>
       </button>
-      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="calc">
-        <span class="tab-icon">🎯</span>
-        <span>내 기준</span>
+      <button class="tab-btn" type="button" data-tab="calc">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg><span>내 기준</span>
       </button>
     </nav>
+  </header>
 
-    <!-- 비교 플로팅 독 -->
-    <div id="compare-dock" class="compare-dock">
-      <div>
-        <span style="font-weight:bold;">비교함</span>
-        <span id="compare-dock-count" style="color:var(--brand); margin-left:4px;">(0/3)</span>
+  <!-- 홈 -->
+  <main id="tab-home" class="tab-content active">
+    <div class="search-row">
+      <div class="find">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <label class="sr-only" for="home-search-input">상품이나 브랜드 찾기</label>
+        <input type="search" id="home-search-input" placeholder="상품이나 브랜드 찾기" autocomplete="off">
       </div>
-      <button id="btn-open-compare" class="compare-action-btn">비교표 보기</button>
+      <button class="icon-btn" id="home-scan-btn" type="button" aria-label="바코드 스캔">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>
+      </button>
     </div>
+    <p class="sr-only" id="search-status" role="status" aria-live="polite"></p>
+    <div id="search-results" hidden></div>
 
-    <!-- 상세 바텀시트 모달 -->
-    <dialog id="sheet-detail" class="bottom-sheet">
-      <div class="sheet-header">
-        <div class="sheet-handle"></div>
-        <button class="sheet-close-btn" id="btn-close-detail" aria-label="닫기">✕</button>
-      </div>
-      <div class="sheet-body" id="sheet-detail-content">
-        <!-- JS로 동적 채움 -->
-      </div>
-    </dialog>
-
-    <!-- 비교표 바텀시트 모달 -->
-    <dialog id="sheet-compare" class="bottom-sheet">
-      <div class="sheet-header">
-        <div class="sheet-handle"></div>
-        <button class="sheet-close-btn" id="btn-close-compare" aria-label="닫기">✕</button>
-      </div>
-      <div class="sheet-body" id="sheet-compare-content">
-        <!-- JS로 동적 채움 -->
-      </div>
-    </dialog>
-
-    <!-- 스캐너 / 카메라 모달 -->
-    <dialog id="sheet-scanner" class="bottom-sheet">
-      <div class="sheet-header">
-        <div class="sheet-handle"></div>
-        <button class="sheet-close-btn" id="btn-close-scanner" aria-label="닫기">✕</button>
-      </div>
-      <div class="sheet-body">
-        <h3 style="margin-top:0; color:var(--ink);">바코드 / 패키지 스캔</h3>
-        <p class="scanner-status" id="scanner-status" role="status" aria-live="polite">카메라로 상품 바코드를 비춰 주세요.</p>
-        <div class="scanner-view">
-          <video id="scanner-video" class="scanner-video" playsinline></video>
-          <div class="scanner-overlay"></div>
+    <div id="home-main" class="home-grid">
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title"><em id="budget-label">3,000원</em> 안에서<br>단백질이 가장 많은 것</h1>
+        <div class="seg" role="group" aria-label="파는 곳">
+          <button type="button" class="active" aria-pressed="true" data-home-mode="store">지금 매장에서</button>
+          <button type="button" aria-pressed="false" data-home-mode="stock">대용량 구매</button>
         </div>
-        <div class="form-field" style="margin-bottom: 12px;">
-          <label class="field-label" for="select-demo-barcode">카메라를 쓸 수 없을 때 — 등록 상품으로 확인해 보기</label>
-          <select id="select-demo-barcode" class="form-select">
-            <option value="">등록 상품 선택</option>
-            <option value="8801086111228">8801086111228 (하림 닭가슴살 오리지널 100g - A등급)</option>
-            <option value="8801104670876">8801104670876 (빙그레 더단백 드링크 초코 250mL - B등급)</option>
-            <option value="8801157470928">8801157470928 (일동후디스 하이뮨 액티브 초코 250mL - B등급)</option>
-            <option value="8801121029541">8801121029541 (매일유업 셀렉스 프로핏 초코 330mL - B등급)</option>
-            <option value="8801111033311">8801111033311 (세븐일레븐 고단백 소시지 김밥 - 워싱 D등급)</option>
-            <option value="8809999999999">8809999999999 (등록되지 않은 상품 예시)</option>
+        <div id="plot" class="plot" tabindex="0" role="group" aria-label="값과 단백질 점 그림" aria-describedby="plot-help plot-summary">
+          <p class="state">상품을 불러오는 중입니다.</p>
+        </div>
+        <p class="sr-only" id="plot-help">왼쪽과 오른쪽 화살표는 값 순서로, 위와 아래 화살표는 단백질 순서로 상품을 고릅니다. Enter 키는 상품 정보를 엽니다.</p>
+        <p class="sr-only" id="plot-summary"></p>
+        <label class="sr-only" for="budget-range">한도 금액</label>
+        <input type="range" id="budget-range" class="range" min="500" max="13500" step="100" value="3000">
+        <ul class="legend" id="legend"></ul>
+        <div id="plot-picked" class="picked" aria-live="polite"></div>
+      </section>
+
+      <section class="picks" aria-label="한도 안의 상품">
+        <div class="list-head">
+          <p id="home-count"></p>
+          <label class="sr-only" for="home-sort">줄 세우는 기준</label>
+          <select id="home-sort" class="select">
+            <option value="protein">단백질 많은 순</option>
+            <option value="ppr">1,000원에 많은 순</option>
+            <option value="cpd">100kcal에 많은 순</option>
+            <option value="npi">품질 따진 순</option>
           </select>
         </div>
-        <button class="btn btn-brand" id="btn-test-barcode" type="button">스캔 확인</button>
-        <div class="form-field" style="margin-top:12px;">
-          <label class="field-label" for="input-barcode-photo">사진에서 바코드 읽기</label>
-          <input type="file" id="input-barcode-photo" class="form-input" accept="image/*" capture="environment">
+        <div id="home-list" class="rows"></div>
+        <button class="btn btn-wide" id="home-more" type="button" hidden></button>
+        <div id="washing-section" hidden>
+          <h2 class="sub-title">고단백 표시를 따져 볼 상품</h2>
+          <div id="washing-list" class="rows"></div>
         </div>
-      </div>
-    </dialog>
+        <p class="checked-date" id="data-freshness"></p>
+        <button type="button" class="link-btn" id="btn-open-policy">이용약관과 지표 설명</button>
+      </section>
+    </div>
+  </main>
 
-    <!-- 정책 및 면책 모달 -->
-    <dialog id="sheet-policy" class="bottom-sheet">
-      <div class="sheet-header">
-        <div class="sheet-handle"></div>
-        <button class="sheet-close-btn" id="btn-close-policy" aria-label="닫기">✕</button>
+  <!-- 랭킹 -->
+  <main id="tab-ranking" class="tab-content">
+    <div class="split">
+      <div class="controls">
+        <h1>랭킹</h1>
+        <div class="seg" role="group" aria-label="파는 곳">
+          <button type="button" class="active" aria-pressed="true" data-ranking-mode="store">지금 매장에서</button>
+          <button type="button" aria-pressed="false" data-ranking-mode="stock">대용량 구매</button>
+        </div>
+        <p class="note" id="ranking-mode-note"></p>
+        <div class="selects">
+          <label><span>순서</span>
+            <select id="ranking-sort" class="select">
+              <option value="ppr">1,000원에 많은 순</option>
+              <option value="per100g">단백질 100g 값이 싼 순</option>
+              <option value="cpd">100kcal에 많은 순</option>
+              <option value="npi">품질 따진 순</option>
+            </select>
+          </label>
+          <label><span>거르기</span>
+            <select id="ranking-filter" class="select">
+              <option value="all">전체</option>
+              <option value="clean">안심 원료만</option>
+              <option value="verified">고단백 표시 맞는 것만</option>
+              <option value="under5k">5천원 이하</option>
+              <option value="alt_sweetener">대체당만 사용</option>
+              <option value="fast_absorb">빠른 흡수</option>
+              <option value="cvs" data-mode-only="store">편의점</option>
+              <option value="fr" data-mode-only="store">외식</option>
+              <option value="mart" data-mode-only="stock">마트</option>
+              <option value="online" data-mode-only="stock">식단몰</option>
+              <option value="hold">등급 보류만</option>
+            </select>
+          </label>
+          <label><span>범위</span>
+            <select id="ranking-segment" class="select">
+              <option value="all">모든 확인일</option>
+              <option value="recent">마지막 확인일 것만</option>
+            </select>
+          </label>
+        </div>
+        <p class="note" id="ranking-sort-tip"></p>
       </div>
-      <div class="sheet-body">
-        <h3 style="margin-top:0; color:var(--ink);">프로틴레이더 정책 및 면책조항</h3>
-        <p style="font-size:var(--t2); color:var(--ink-2); line-height:1.6;">
-          <strong>1. 데이터 출처 및 수집 원칙</strong><br>
-          본 서비스의 모든 영양정보는 식품의약품안전처 「식품등의 표시기준」 및 「어린이 식생활안전관리 특별법」에 따라 공개된 브랜드 공식 영양성분표, 공공데이터포털, 포장지 영양성분 표시사항을 바탕으로 운영자가 직접 검증하여 제공합니다.<br><br>
-          <strong>2. 핵심 지표 정의 및 산식 체계</strong><br>
-          • <strong>PPR (Protein-Price Ratio, g/천원) - 가성비 지표:</strong> 단백질(g) ÷ (가격(원) ÷ 1,000). 1,000원당 섭취 가능한 단백질 양으로, 수치가 높을수록 가성비가 우수합니다. (A등급: ≥8.0, B등급: 5.0~7.9, C등급: 3.0~4.9, D등급: &lt;3.0)<br>
-          • <strong>CPD (Calorie-Protein Density, g/100kcal) - 칼로리 대비 단백질 지표:</strong> 단백질(g) ÷ (열량(kcal) ÷ 100). 같은 칼로리로 단백질을 얼마나 먹을 수 있는지를 뜻하며, 다이어트 시 불필요한 칼로리 섭취를 최소화하는 핵심 지표입니다. (A등급: ≥12.0, B등급: 8.0~11.9, C등급: 5.5~7.9, D등급: &lt;5.5)<br>
-          • <strong>NPI (Net Protein Index, 보정 g) - 실질 단백질 지표:</strong> 단백질(g) × 원료 품질 가중치(닭가슴살 1.0, 가공육 0.7 등) × (1 - 유해요소 페널티 합계) + 식이섬유 보너스. 나트륨(>1,000mg), 당류(>20g), 포화지방(>10g), 튀김 조리 등 감점을 반영한 실질 단백질입니다. (A등급: ≥25, B등급: 18~24.9, C등급: 12~17.9, D등급: &lt;12)<br>
-          • <strong>PW (Protein Washing Score, 0~100점) - 프로틴 워싱 점검 점수:</strong> '단백질/프로틴' 마케팅 강조 제품을 대상으로 식약처 기준 미달, 당류·포화지방 과다 여부를 정량 평가하여 50점 이상 시 '프로틴 워싱 의심'으로 경고합니다.<br><br>
-          <strong>3. 오류 정정 절차 (이의제기 창구)</strong><br>
-          표시된 수치에 오류가 있거나 리뉴얼·단종된 경우 각 카드의 "오류 신고"로 접수해 주세요. 접수된 건은 공식 영양성분표를 재확인해 정정하고, 정정 시 카드에 이력을 남깁니다. <strong>현재 접수 창구는 준비 중이며, 처리 기한은 창구 가동 시점에 공지합니다.</strong><br><br>
-          <strong>4. 개인정보 보호 (비회원제)</strong><br>
-          본 서비스는 회원가입 없이 비회원으로 동작하며 사용자가 입력한 체형 정보(키, 체중, 나이)는 브라우저 내부(LocalStorage)에만 저장되고 서버로 일체 전송되지 않습니다.
-        </p>
+      <div class="results">
+        <p class="count" id="ranking-count" role="status" aria-live="polite"></p>
+        <div id="ranking-list-container" class="rows"></div>
+        <button class="btn btn-wide" id="ranking-more" type="button" hidden></button>
       </div>
-    </dialog>
+    </div>
+  </main>
 
-    <!-- 오류 제보 / 신고 모달 -->
-    <dialog id="sheet-report" class="bottom-sheet">
-      <div class="sheet-header">
-        <div class="sheet-handle"></div>
-        <button class="sheet-close-btn" id="btn-close-report" aria-label="닫기">✕</button>
-      </div>
-      <div class="sheet-body">
-        <h3 style="margin-top:0; color:var(--ink);">오류 신고</h3>
-        <p style="font-size:var(--t2); color:var(--ink-2);" id="report-target-name">대상 상품: -</p>
-        <div class="form-field" style="margin-bottom:12px;">
-          <label class="field-label">사유 선택</label>
-          <select id="report-reason" class="form-select">
-            <option value="nutrition_error">영양성분 수치 오류</option>
-            <option value="price_error">가격 정보 변동</option>
-            <option value="renewal">제품 리뉴얼</option>
-            <option value="discontinued">단종된 메뉴</option>
-            <option value="other">기타</option>
-          </select>
+  <!-- 내 기준 -->
+  <main id="tab-calc" class="tab-content">
+    <div class="split">
+      <div class="controls">
+        <h1>내 기준</h1>
+        <h2 class="field-title">가까운 예시</h2>
+        <div class="chips" id="preset-chips" role="group" aria-label="예시 고르기">
+          <button type="button" class="chip active" aria-pressed="true" data-preset="diet_female">다이어트 여성</button>
+          <button type="button" class="chip" aria-pressed="false" data-preset="lean_male">린매스업 남성</button>
+          <button type="button" class="chip" aria-pressed="false" data-preset="bulk_male">벌크업 남성</button>
         </div>
-        <div class="form-field" style="margin-bottom:16px;">
-          <label class="field-label">상세 내용 (선택)</label>
-          <input type="text" id="report-detail" class="form-input" maxlength="1000" placeholder="예: 단백질 17g이 아니라 21g입니다">
+        <h2 class="field-title">오늘 언제 먹나요</h2>
+        <div class="chips" id="timing-chips" role="group" aria-label="먹는 때">
+          <button type="button" class="chip" aria-pressed="false" data-timing="pre">운동 전</button>
+          <button type="button" class="chip" aria-pressed="false" data-timing="post">운동 후</button>
+          <button type="button" class="chip" aria-pressed="false" data-timing="rest">운동 안 한 날</button>
         </div>
-        <p class="form-status" id="report-form-status" role="status" aria-live="polite"></p>
-        <button class="btn btn-brand" id="btn-submit-report" type="button">제출하기</button>
+        <p class="note">고른 때는 저장하지 않습니다.</p>
+        <details class="profile">
+          <summary><span>내 몸 정보 바꾸기</span><small id="profile-summary"></small></summary>
+          <div class="form-grid">
+            <label class="field"><span>성별</span>
+              <select id="input-gender" class="select"><option value="female">여성</option><option value="male">남성</option></select>
+            </label>
+            <label class="field"><span>나이</span><input type="number" id="input-age" class="input" value="28" min="15" max="80" inputmode="numeric"></label>
+            <label class="field"><span>키 (cm)</span><input type="number" id="input-height" class="input" value="162" inputmode="numeric"></label>
+            <label class="field"><span>체중 (kg)</span><input type="number" id="input-weight" class="input" value="54" inputmode="numeric"></label>
+            <label class="field wide"><span>활동 수준</span>
+              <select id="input-activity" class="select">
+                <option value="sedentary">거의 안 움직임</option>
+                <option value="light">가볍게, 주 1~2회</option>
+                <option value="moderate" selected>보통, 주 3~4회</option>
+                <option value="heavy">많이, 주 5~6회</option>
+                <option value="extreme">매우 많이</option>
+              </select>
+            </label>
+            <label class="field wide"><span>운동 목적</span>
+              <select id="input-goal" class="select">
+                <option value="diet" selected>다이어트(체중 감량)</option>
+                <option value="lean_mass">린매스업(근육 증가)</option>
+                <option value="bulk_up">벌크업(고열량)</option>
+              </select>
+            </label>
+            <label class="field"><span>끼니</span>
+              <select id="input-meal" class="select">
+                <option value="breakfast">아침</option><option value="lunch" selected>점심</option><option value="dinner">저녁</option><option value="snack">간식</option>
+              </select>
+            </label>
+            <label class="field"><span>한 끼 예산</span>
+              <select id="input-budget" class="select">
+                <option value="5000">5,000원 이하</option>
+                <option value="8000" selected>8,000원 이하</option>
+                <option value="9000">9,000원 이하</option>
+                <option value="12000">12,000원 이하</option>
+                <option value="20000">제한 없음</option>
+              </select>
+            </label>
+          </div>
+          <p class="note">입력한 값은 이 기기에만 저장합니다.</p>
+        </details>
+        <div class="target">
+          <h2 id="target-title-text">한 끼 목표</h2>
+          <p class="target-numbers" id="target-numbers-text" role="status" aria-live="polite"></p>
+          <p class="note" id="target-formula-text"></p>
+          <p class="note" id="target-basis-text" hidden></p>
+        </div>
       </div>
-    </dialog>
+      <div class="results">
+        <div class="seg" role="group" aria-label="추천 방식">
+          <button type="button" class="active" aria-pressed="true" data-calc-mode="single">단품 5개</button>
+          <button type="button" aria-pressed="false" data-calc-mode="combo">편의점 한 끼 조합 5개</button>
+        </div>
+        <div id="calc-result-container"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 담기 막대 -->
+  <div id="compare-dock" class="tray" hidden>
+    <div><b id="compare-dock-protein"></b><span id="compare-dock-count"></span></div>
+    <button id="btn-open-compare" type="button" class="btn btn-main">담은 것 비교</button>
   </div>
 
-  <script type="module" src="js/app.js"></script>
+  <dialog id="sheet-detail" class="sheet" aria-label="상품 정보">
+    <div class="sheet-header">
+      <button type="button" class="icon-btn" id="btn-close-detail" aria-label="닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    </div>
+    <div class="sheet-body" id="sheet-detail-content"></div>
+    <div class="tray in-sheet" id="detail-tray" hidden>
+      <div><b id="detail-tray-protein"></b><span id="detail-tray-count" role="status" aria-live="polite"></span></div>
+      <button type="button" class="btn btn-main" id="btn-toggle-compare">담기</button>
+    </div>
+  </dialog>
+
+  <dialog id="sheet-compare" class="sheet" aria-labelledby="compare-title">
+    <div class="sheet-header">
+      <h2 id="compare-title">담은 것 비교</h2>
+      <button type="button" class="icon-btn" id="btn-close-compare" aria-label="닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body" id="sheet-compare-content"></div>
+  </dialog>
+
+  <dialog id="sheet-scanner" class="sheet" aria-labelledby="scanner-title">
+    <div class="sheet-header">
+      <h2 id="scanner-title">바코드 스캔</h2>
+      <button type="button" class="icon-btn" id="btn-close-scanner" aria-label="닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <p class="scanner-status" id="scanner-status" role="status" aria-live="polite">카메라로 상품 바코드를 비춰 주세요.</p>
+      <div class="scanner-view"><video id="scanner-video" playsinline muted></video><div class="scanner-overlay"></div></div>
+      <label class="field"><span>사진에서 바코드 읽기</span><input type="file" id="input-barcode-photo" class="input" accept="image/*" capture="environment"></label>
+      <label class="field"><span>카메라를 쓸 수 없으면 등록 상품에서 고르기</span>
+        <select id="select-demo-barcode" class="select">
+          <option value="">상품 고르기</option>
+          <option value="8801086111228">하림 닭가슴살 오리지널 100g</option>
+          <option value="8801104670876">빙그레 더단백 드링크 초코 250mL</option>
+          <option value="8801157470928">일동후디스 하이뮨 액티브 초코 250mL</option>
+          <option value="8801121029541">매일유업 셀렉스 프로핏 초코 330mL</option>
+          <option value="8801111033311">세븐일레븐 고단백 소시지 김밥</option>
+          <option value="8809999999999">등록되지 않은 바코드 예</option>
+        </select>
+      </label>
+      <button class="btn btn-wide" id="btn-test-barcode" type="button">고른 상품 보기</button>
+    </div>
+  </dialog>
+
+  <dialog id="sheet-policy" class="sheet" aria-labelledby="policy-title">
+    <div class="sheet-header">
+      <h2 id="policy-title">이용약관과 지표 설명</h2>
+      <button type="button" class="icon-btn" id="btn-close-policy" aria-label="닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body prose">
+      <h3>자료의 출처</h3>
+      <p>영양 정보는 식품의약품안전처 「식품등의 표시기준」과 「어린이 식생활안전관리 특별법」에 따라 공개된 브랜드 공식 영양성분표, 공공데이터포털, 포장지 영양성분 표시를 바탕으로 운영자가 확인해 싣습니다.</p>
+      <h3>1,000원에</h3>
+      <p>1,000원으로 살 수 있는 단백질 양입니다. 많을수록 값에 비해 좋습니다. 8g 이상 A, 5g 이상 B, 3g 이상 C, 그보다 적으면 D등급입니다.</p>
+      <h3>100kcal에</h3>
+      <p>100kcal를 먹을 때 들어오는 단백질 양입니다. 12g 이상 A, 8g 이상 B, 5.5g 이상 C, 그보다 적으면 D등급입니다. 5.5g은 식약처 고단백 표시의 열량 기준입니다.</p>
+      <h3>품질 따진 단백질</h3>
+      <p>단백질 양에 원료의 품질을 반영하고, 나트륨, 당류, 포화지방, 튀김 조리에 따라 줄인 값입니다. 식이섬유가 있으면 더합니다. 25g 이상 A, 18g 이상 B, 12g 이상 C, 그보다 적으면 D등급입니다.</p>
+      <h3>고단백 표시 점검</h3>
+      <p>단백질을 내세운 상품이 식약처 기준에 못 미치거나 당류와 포화지방이 많은지 점수로 따집니다. 0점에서 100점까지이며 50점 이상이면 따져 볼 것으로 적습니다.</p>
+      <h3>가격 추정과 등급 보류</h3>
+      <p>가격 추정은 공개 자료에 가격이 없어 어림한 값이라는 뜻입니다. 등급 보류는 판정에 필요한 값이 없거나 확인되지 않아 등급을 매기지 않았다는 뜻입니다. 모르는 값을 0으로 치지 않습니다.</p>
+      <h3>오류 정정</h3>
+      <p>수치가 틀렸거나 리뉴얼, 단종된 경우 상품 정보의 「오류 신고」로 알려 주세요. 공식 영양성분표를 다시 확인해 고칩니다. 지금은 접수 창구를 준비 중이며 처리 기한은 창구를 열 때 알립니다.</p>
+      <h3>개인정보</h3>
+      <p>회원가입 없이 씁니다. 입력한 키, 체중, 나이는 이 브라우저에만 저장하고 서버로 보내지 않습니다.</p>
+      <p>이 서비스는 정보를 알려 드리는 것이며 의학적 조언을 대신하지 않습니다.</p>
+    </div>
+  </dialog>
+
+  <dialog id="sheet-report" class="sheet" aria-labelledby="report-title">
+    <div class="sheet-header">
+      <h2 id="report-title">오류 신고</h2>
+      <button type="button" class="icon-btn" id="btn-close-report" aria-label="닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <p id="report-target-name"></p>
+      <label class="field"><span>사유</span>
+        <select id="report-reason" class="select">
+          <option value="nutrition_error">영양성분 수치가 틀림</option>
+          <option value="price_error">가격이 바뀜</option>
+          <option value="renewal">제품 리뉴얼</option>
+          <option value="discontinued">단종</option>
+          <option value="other">기타</option>
+        </select>
+      </label>
+      <label class="field"><span>자세한 내용(선택)</span><input type="text" id="report-detail" class="input" maxlength="1000" placeholder="예: 단백질이 17g이 아니라 21g입니다"></label>
+      <p class="note" id="report-form-status" role="status" aria-live="polite"></p>
+      <button class="btn btn-main btn-wide" id="btn-submit-report" type="button">제출</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js?v=3.0"></script>
 </body>
 </html>

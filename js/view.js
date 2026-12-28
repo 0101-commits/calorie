@@ -13,6 +13,8 @@ export const num = v => Number(v).toLocaleString('ko-KR');
 export function plain(s) {
   return String(s == null ? '' : s)
     .replace(/NPI 계산에서 가중치 Q\d\([\d.]+\)이 적용되는 분류입니다\./g, '품질을 따질 때 가장 높게 치는 원료 분류입니다.')
+    .replace(/^나트륨 (\d+)%/, '나트륨이 하루 기준의 $1%')
+    .replace(/^당류 ([\d.]+g) > 단백질 ([\d.]+g)/, '당류 $1이 단백질 $2보다 많음')
     .replace(/PPR/g, '1,000원에 살 수 있는 단백질')
     .replace(/CPD/g, '100kcal당 단백질')
     .replace(/NPI/g, '품질 따진 단백질')

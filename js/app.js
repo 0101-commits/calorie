@@ -1,10 +1,9 @@
-// 프로틴레이더 메인 애플리케이션 (app.js)
-// 기획안 v2.0 P2 — 신뢰 UI·2모드 랭킹·접근성·페이로드 분리를 반영한다.
+// 프로틴레이더 화면 (app.js)
 //
 // 핵심 원칙 3가지가 이 파일 전체를 관통한다.
-//   ① 모르는 값은 0이 아니라 "—"로 쓴다. 등급이 보류된 제품은 숨기지 않고 사유를 보여준다.
-//   ② 판정은 빌드가 한 번만 한다. 화면은 저장된 결과를 읽기만 한다(카드·상세 불일치 방지).
-//   ③ 비교 기준이 다른 채널은 같은 랭킹에 섞지 않는다.
+//   ① 모르는 값은 0이 아니라 「모름」으로 쓴다. 등급이 보류된 제품은 사유를 보여준다.
+//   ② 판정은 빌드가 한 번만 한다. 화면은 저장된 결과를 읽기만 한다.
+//   ③ 비교 기준이 다른 채널(매장, 대용량)은 같은 목록에 섞지 않는다.
 
 import { createSearchItem, searchProducts } from './search.js';
 import {
@@ -15,27 +14,49 @@ import {
 import { findBestCombos, TIMING_CARB_GUARD } from './combo.js';
 import { BarcodeScanner, lookupBarcode } from './scan.js';
 import { INGREDIENT_DICTIONARY, absorptionRank } from './clean_radar.js';
+import {
+  escapeHtml, num, plain, fieldName, CH_LABEL, known, valueText, priceText,
+  pprText, cpdText, pricePer100gProtein, dateText, verifiedRange, PW_TEXT,
+  categoryName, categoryArt, GROUPS, median
+} from './view.js';
+import { renderPlot } from './plot.js';
 
 // 제보·신고 수신 엔드포인트. 비어 있으면 화면이 "준비 중"이라고 정직하게 말한다.
 const API_BASE = (typeof window !== 'undefined' && window.PR_API_BASE) || '';
 
 const PAGE_SIZE = 50;
+const HOME_PAGE = 20;
 
-// 랭킹 2모드 — 기획안 §6.2. 비교 기준(1개 판매 단위 vs 100g 단가)이 다르므로 섞지 않는다.
+// 비교 기준(1개 판매 단위 vs 100g 단가)이 다르므로 섞지 않는다.
 const RANKING_MODES = {
-  store: { label: '지금 매장에서', channels: ['cvs', 'fr'], note: '편의점·프랜차이즈 · 1개 판매 단위 가격 기준' },
-  stock: { label: '대용량 구매', channels: ['mart', 'online'], note: '마트·온라인 · 단백질 100g당 가격 기준' }
+  store: { label: '지금 매장에서', channels: ['cvs', 'fr'], note: '편의점과 외식. 1개 판매 가격 기준입니다.' },
+  stock: { label: '대용량 구매', channels: ['mart', 'online'], note: '마트와 식단몰. 단백질 100g 값으로 견줍니다.' }
+};
+
+const SORT_TIPS = {
+  ppr: '1,000원으로 살 수 있는 단백질이 많은 순서입니다.',
+  per100g: '단백질 100g을 사는 데 드는 값이 싼 순서입니다.',
+  cpd: '100kcal에 들어 있는 단백질이 많은 순서입니다.',
+  npi: '원료 품질과 감점을 따진 단백질이 많은 순서입니다.'
 };
 
 const state = {
   index: [],           // 목록용 경량 인덱스 (data_index.json)
+  indexMap: new Map(),
   products: [],        // 상세·계산용 전체 데이터 (data.json, 지연 로드)
   productMap: new Map(),
   meta: null,
   searchIndex: [],
   fullDataPromise: null,
   activeTab: 'home',
-  homeFilter: 'all',
+  query: '',
+  budget: 3000,
+  homeMode: 'store',
+  homeSort: 'protein',
+  homeShown: HOME_PAGE,
+  points: [],          // 점 그림의 점 위치
+  picked: null,        // 점 그림에서 고른 menu_id
+  samePlace: 0,
   rankingMode: 'store',
   rankingSegment: 'all',
   rankingSort: 'ppr',
@@ -55,33 +76,26 @@ const state = {
 
 let scannerInstance = null;
 
-const el = {};
-function toCamel(id) {
-  return id.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-}
-function cacheDom() {
-  const ids = [
-    'home-search-input', 'home-scan-btn', 'new-items-container', 'home-recommend-container',
-    'washing-alert-container', 'ranking-list-container', 'calc-result-container',
-    'compare-dock', 'compare-dock-count', 'btn-open-compare', 'sheet-detail', 'sheet-detail-content',
-    'btn-close-detail', 'sheet-compare', 'sheet-compare-content', 'btn-close-compare',
-    'sheet-scanner', 'btn-close-scanner', 'scanner-video', 'select-demo-barcode', 'btn-test-barcode',
-    'sheet-policy', 'btn-open-policy', 'btn-close-policy', 'sheet-report', 'report-target-name',
-    'btn-close-report', 'btn-submit-report', 'data-freshness', 'ranking-count', 'ranking-more',
-    'scanner-status', 'new-items-count', 'report-form-status', 'input-barcode-photo'
-  ];
-  for (const id of ids) el[toCamel(id)] = document.getElementById(id);
-  el.tabBtns = document.querySelectorAll('.tab-btn');
-  el.tabContents = document.querySelectorAll('.tab-content');
-}
+const $ = id => document.getElementById(id);
+const $$ = sel => document.querySelectorAll(sel);
 
 /* ───────────────────────── 초기화 ───────────────────────── */
 
 async function init() {
-  cacheDom();
   loadStoredProfile();
-  await loadIndex();
   setupEventListeners();
+  syncProfileForm();
+  await start();
+}
+
+/** 목록 자료를 읽고 화면을 채운다. 실패하면 이유와 「다시 시도」를 보인다. */
+async function start() {
+  const error = await loadIndex();
+  if (error) {
+    showLoadError(error);
+    return;
+  }
+  $('home-main').classList.remove('failed');
   renderAll();
   // 목록이 먼저 그려진 뒤에 상세·계산용 전체 데이터를 배경에서 채운다.
   scheduleFullData();
@@ -104,21 +118,24 @@ function saveStoredProfile() {
   }
 }
 
-/** 1단계 — 목록용 경량 인덱스(gzip 약 27KB) */
+/** 1단계 — 목록용 경량 인덱스. 실패하면 사유 한 줄을 돌려준다. */
 async function loadIndex() {
   try {
     const [idxRes, metaRes] = await Promise.all([fetch('data_index.json'), fetch('data_meta.json')]);
-    if (!idxRes.ok) throw new Error('data_index.json 로드 실패');
+    if (!idxRes.ok) throw new Error(`서버가 상품 목록을 보내지 않았습니다(응답 ${idxRes.status}).`);
     state.index = await idxRes.json();
+    state.indexMap = new Map(state.index.map(p => [p.menu_id, p]));
     state.searchIndex = state.index.map(createSearchItem);
     if (metaRes.ok) {
       state.meta = await metaRes.json();
       // 화면이 쓰는 추천 파라미터도 룰 파일 스냅샷에서 주입한다(단일 원천).
       if (state.meta.rules_snapshot) configureFromRules(state.meta.rules_snapshot.recommendation);
     }
+    return null;
   } catch (err) {
-    console.error('인덱스 로드 오류:', err);
+    console.warn('인덱스 로드 오류:', err);
     state.index = [];
+    return err instanceof TypeError ? '인터넷 연결이 끊겼거나 서버에 닿지 않습니다.' : (err.message || '상품 목록을 읽지 못했습니다.');
   }
 }
 
@@ -138,7 +155,7 @@ function ensureFullData() {
       return list;
     })
     .catch(err => {
-      console.error('전체 데이터 로드 오류:', err);
+      console.warn('전체 데이터 로드 오류:', err);
       state.fullDataPromise = null;
       return [];
     });
@@ -146,9 +163,7 @@ function ensureFullData() {
 }
 
 function scheduleFullData() {
-  const run = () => ensureFullData().then(() => {
-    if (state.activeTab === 'calc') renderCalcTab();
-  });
+  const run = () => ensureFullData();
   if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2500 });
   else setTimeout(run, 300);
 }
@@ -160,188 +175,187 @@ function findFull(menuId) {
     (Array.isArray(p.legacy_ids) && p.legacy_ids.includes(menuId))) || null;
 }
 
+function errorBlock(reason) {
+  return `<div class="state"><b>불러오지 못했습니다</b><p>${escapeHtml(reason)}</p>
+    <button type="button" class="btn" data-retry>다시 시도</button></div>`;
+}
+
+function showLoadError(reason) {
+  $('home-main').classList.add('failed');
+  $('plot').innerHTML = errorBlock(reason);
+  $('plot').removeAttribute('tabindex');
+  $('home-list').innerHTML = '';
+  $('home-count').textContent = '';
+  $('ranking-list-container').innerHTML = errorBlock(reason);
+  $('calc-result-container').innerHTML = errorBlock(reason);
+  $$('[data-retry]').forEach(b => b.addEventListener('click', async () => {
+    $('plot').innerHTML = '<p class="state">상품을 불러오는 중입니다.</p>';
+    $('plot').setAttribute('tabindex', '0');
+    await start();
+  }));
+}
+
 /* ───────────────────────── 이벤트 ───────────────────────── */
 
 function setupEventListeners() {
-  el.tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-
-  const navBrand = document.getElementById('nav-brand');
-  if (navBrand) navBrand.addEventListener('click', (e) => { e.preventDefault(); switchTab('home'); });
+  $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  $('nav-brand').addEventListener('click', (e) => { e.preventDefault(); switchTab('home'); });
 
   let debounceTimer;
-  el.homeSearchInput.addEventListener('input', (e) => {
+  $('home-search-input').addEventListener('input', (e) => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
-      const q = e.target.value.trim();
-      if (q) renderSearchResults(q);
-      else renderHomeSections();
+      state.query = e.target.value.trim();
+      renderSearch();
     }, 150);
   });
 
-  document.querySelectorAll('[data-home-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setActiveInGroup('[data-home-filter]', btn);
-      state.homeFilter = btn.dataset.homeFilter;
-      renderHomeSections();
-    });
+  $('home-scan-btn').addEventListener('click', openScannerModal);
+  $('btn-close-scanner').addEventListener('click', closeScannerModal);
+  $('sheet-scanner').addEventListener('cancel', () => scannerInstance && scannerInstance.stopCamera());
+  $('btn-test-barcode').addEventListener('click', () => {
+    const code = $('select-demo-barcode').value;
+    if (code) handleBarcodeScanned(code);
   });
 
-  el.homeScanBtn.addEventListener('click', openScannerModal);
-  el.btnCloseScanner.addEventListener('click', closeScannerModal);
-  if (el.btnTestBarcode) {
-    el.btnTestBarcode.addEventListener('click', () => {
-      const code = el.selectDemoBarcode.value;
-      if (code) handleBarcodeScanned(code);
-    });
-  }
+  setupPlotEvents();
 
-  document.querySelectorAll('[data-ranking-mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setActiveInGroup('[data-ranking-mode]', btn);
-      state.rankingMode = btn.dataset.rankingMode;
-      state.rankingSort = state.rankingMode === 'stock' ? 'per100g' : 'ppr';
-      state.rankingFilter = 'all';
-      setActiveInGroup('[data-filter]', document.querySelector('[data-filter="all"]'));
-      syncModeUi();
-      renderRankingList();
-    });
+  $('budget-range').addEventListener('input', (e) => {
+    state.budget = Number(e.target.value);
+    state.homeShown = HOME_PAGE;
+    state.picked = null;
+    renderHome();
   });
-
-  document.querySelectorAll('[data-segment]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setActiveInGroup('[data-segment]', btn);
-      state.rankingSegment = btn.dataset.segment;
-      renderRankingList();
-    });
+  $('home-sort').addEventListener('change', (e) => {
+    state.homeSort = e.target.value;
+    state.homeShown = HOME_PAGE;
+    renderHome();
   });
-
-  document.querySelectorAll('[data-sort]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setActiveInGroup('[data-sort]', btn);
-      state.rankingSort = btn.dataset.sort;
-      updateSortTip();
-      renderRankingList();
-    });
+  $('home-more').addEventListener('click', () => {
+    state.homeShown += PAGE_SIZE;
+    renderHomeList();
   });
+  $$('[data-home-mode]').forEach(btn => btn.addEventListener('click', () => {
+    setActiveInGroup('[data-home-mode]', btn);
+    state.homeMode = btn.dataset.homeMode;
+    state.homeShown = HOME_PAGE;
+    state.picked = null;
+    renderHome();
+  }));
 
-  document.querySelectorAll('[data-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setActiveInGroup('[data-filter]', btn);
-      state.rankingFilter = btn.dataset.filter;
-      renderRankingList();
-    });
-  });
+  $$('[data-ranking-mode]').forEach(btn => btn.addEventListener('click', () => {
+    setActiveInGroup('[data-ranking-mode]', btn);
+    state.rankingMode = btn.dataset.rankingMode;
+    state.rankingSort = state.rankingMode === 'stock' ? 'per100g' : 'ppr';
+    state.rankingFilter = 'all';
+    syncModeUi();
+    renderRankingList();
+  }));
+  $('ranking-segment').addEventListener('change', (e) => { state.rankingSegment = e.target.value; renderRankingList(); });
+  $('ranking-sort').addEventListener('change', (e) => { state.rankingSort = e.target.value; syncModeUi(); renderRankingList(); });
+  $('ranking-filter').addEventListener('change', (e) => { state.rankingFilter = e.target.value; renderRankingList(); });
+  $('ranking-more').addEventListener('click', () => renderRankingChunk());
 
-  if (el.rankingMore) el.rankingMore.addEventListener('click', () => renderRankingChunk());
-
-  document.querySelectorAll('[data-preset]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setActiveInGroup('[data-preset]', btn);
-      const preset = PRESETS[btn.dataset.preset];
-      if (preset) {
-        state.userProfile = { ...state.userProfile, ...preset };
-        syncProfileForm();
-        renderCalcTab();
-        saveStoredProfile();
-      }
-    });
-  });
+  $$('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+    setActiveInGroup('[data-preset]', btn);
+    const preset = PRESETS[btn.dataset.preset];
+    if (!preset) return;
+    state.userProfile = { ...state.userProfile, ...preset };
+    syncProfileForm();
+    renderCalcTab();
+    saveStoredProfile();
+  }));
 
   ['input-gender', 'input-age', 'input-height', 'input-weight', 'input-activity', 'input-goal', 'input-meal', 'input-budget']
-    .forEach(id => {
-      const elem = document.getElementById(id);
-      if (elem) elem.addEventListener('change', () => {
-        readProfileForm();
-        renderCalcTab();
-        saveStoredProfile();
-      });
-    });
+    .forEach(id => $(id).addEventListener('change', () => {
+      readProfileForm();
+      renderCalcTab();
+      saveStoredProfile();
+    }));
 
   // 타이밍 칩 — 고른 칩을 다시 누르면 해제된다(선택 없음 = 현행 동작).
-  document.querySelectorAll('[data-timing]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const next = state.timing === btn.dataset.timing ? null : btn.dataset.timing;
-      state.timing = next;
-      document.querySelectorAll('[data-timing]').forEach(b => {
-        const on = b.dataset.timing === next;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-pressed', String(on));
-      });
-      renderCalcTab();
+  $$('[data-timing]').forEach(btn => btn.addEventListener('click', () => {
+    const next = state.timing === btn.dataset.timing ? null : btn.dataset.timing;
+    state.timing = next;
+    $$('[data-timing]').forEach(b => {
+      const on = b.dataset.timing === next;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
     });
+    renderCalcTab();
+  }));
+
+  $$('[data-calc-mode]').forEach(btn => btn.addEventListener('click', () => {
+    setActiveInGroup('[data-calc-mode]', btn);
+    state.calcMode = btn.dataset.calcMode;
+    renderCalcTab();
+  }));
+
+  $('btn-close-detail').addEventListener('click', () => $('sheet-detail').close());
+  $('btn-close-compare').addEventListener('click', () => $('sheet-compare').close());
+  $('btn-close-policy').addEventListener('click', () => $('sheet-policy').close());
+  $('btn-close-report').addEventListener('click', () => $('sheet-report').close());
+  $('btn-toggle-compare').addEventListener('click', () => {
+    if (state.activeProduct) toggleCompareItem(state.activeProduct.menu_id);
   });
 
-  document.querySelectorAll('[data-calc-mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setActiveInGroup('[data-calc-mode]', btn);
-      state.calcMode = btn.dataset.calcMode;
-      renderCalcTab();
-    });
-  });
-
-  el.btnCloseDetail.addEventListener('click', () => el.sheetDetail.close());
-  el.btnCloseCompare.addEventListener('click', () => el.sheetCompare.close());
-  el.btnClosePolicy.addEventListener('click', () => el.sheetPolicy.close());
-  el.btnCloseReport.addEventListener('click', () => el.sheetReport.close());
-
-  [el.sheetDetail, el.sheetCompare, el.sheetScanner, el.sheetPolicy, el.sheetReport].forEach(dlg => {
-    if (!dlg) return;
-    dlg.addEventListener('click', (e) => {
-      if (e.target !== dlg) return;
-      const rect = dlg.getBoundingClientRect();
-      const inside = rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
-        rect.left <= e.clientX && e.clientX <= rect.left + rect.width;
-      if (!inside) {
-        if (dlg === el.sheetScanner && scannerInstance) scannerInstance.stopCamera();
-        dlg.close();
-      }
-    });
-  });
+  // 창 바깥(어두운 곳)을 누르면 닫는다.
+  $$('dialog').forEach(dlg => dlg.addEventListener('click', (e) => {
+    if (e.target !== dlg) return;
+    const rect = dlg.getBoundingClientRect();
+    const inside = rect.top <= e.clientY && e.clientY <= rect.bottom && rect.left <= e.clientX && e.clientX <= rect.right;
+    if (!inside) {
+      if (dlg.id === 'sheet-scanner' && scannerInstance) scannerInstance.stopCamera();
+      dlg.close();
+    }
+  }));
 
   // 카메라를 못 쓰는 상황(권한 거부·미지원)의 대체 경로 — 갤러리 사진에서 바코드를 읽는다.
-  if (el.inputBarcodePhoto) {
-    el.inputBarcodePhoto.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      announce(el.scannerStatus, '사진에서 바코드를 찾는 중…');
-      if (!scannerInstance) scannerInstance = new BarcodeScanner({ onStatus: m => announce(el.scannerStatus, m) });
-      const code = await scannerInstance.scanImageFile(file);
-      e.target.value = '';
-      if (code) handleBarcodeScanned(code);
-      else announce(el.scannerStatus, '사진에서 바코드를 찾지 못했습니다. 제품명으로 검색하거나 제보해 주세요.');
-    });
-  }
+  $('input-barcode-photo').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const status = $('scanner-status');
+    announce(status, '사진에서 바코드를 찾는 중입니다.');
+    if (!scannerInstance) scannerInstance = new BarcodeScanner({ onStatus: m => announce(status, m) });
+    const code = await scannerInstance.scanImageFile(file);
+    e.target.value = '';
+    if (code) handleBarcodeScanned(code);
+    else announce(status, '사진에서 바코드를 찾지 못했습니다. 상품 이름으로 찾아 주세요.');
+  });
 
-  el.btnOpenPolicy.addEventListener('click', (e) => { e.preventDefault(); el.sheetPolicy.showModal(); });
-  el.btnOpenCompare.addEventListener('click', openCompareModal);
-  el.btnSubmitReport.addEventListener('click', submitReport);
+  $('btn-open-policy').addEventListener('click', () => $('sheet-policy').showModal());
+  $('btn-open-compare').addEventListener('click', openCompareModal);
+  $('btn-submit-report').addEventListener('click', submitReport);
 }
 
 function setActiveInGroup(selector, btn) {
   if (!btn) return;
-  document.querySelectorAll(selector).forEach(b => {
+  $$(selector).forEach(b => {
     const on = b === btn;
     b.classList.toggle('active', on);
-    if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-pressed', String(on));
   });
 }
 
 function switchTab(tabId) {
   state.activeTab = tabId;
-  el.tabBtns.forEach(b => {
+  $$('.tab-btn').forEach(b => {
     const on = b.dataset.tab === tabId;
     b.classList.toggle('active', on);
-    b.setAttribute('aria-selected', String(on));
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
   });
-  el.tabContents.forEach(c => c.classList.toggle('active', c.id === `tab-${tabId}`));
+  $$('.tab-content').forEach(c => c.classList.toggle('active', c.id === `tab-${tabId}`));
   window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!state.index.length) return;
+  if (tabId === 'home') drawPlot();
   if (tabId === 'calc') renderCalcTab();
 }
 
 /* ───────────────────────── 프로필 폼 ───────────────────────── */
 
 function syncProfileForm() {
-  const set = (id, v) => { const node = document.getElementById(id); if (node) node.value = v; };
+  const set = (id, v) => { $(id).value = v; };
   set('input-gender', state.userProfile.gender);
   set('input-age', state.userProfile.age);
   set('input-height', state.userProfile.height_cm);
@@ -353,7 +367,7 @@ function syncProfileForm() {
 }
 
 function readProfileForm() {
-  const get = id => (document.getElementById(id) || {}).value;
+  const get = id => $(id).value;
   state.userProfile.gender = get('input-gender');
   state.userProfile.age = Number(get('input-age'));
   state.userProfile.height_cm = Number(get('input-height'));
@@ -368,8 +382,6 @@ function readProfileForm() {
 }
 
 /* ───────────────────────── 공통 헬퍼 ───────────────────────── */
-
-const CH_LABEL = { cvs: '편의점', mart: '마트', online: '식단몰', fr: '외식' };
 
 function daysSince(dateStr) {
   if (!dateStr) return null;
@@ -388,34 +400,6 @@ function staleState(p) {
   return 'fresh';
 }
 
-/** 단백질 100g당 가격(원) — '대용량 구매' 모드의 정렬 기준 */
-function pricePer100gProtein(p) {
-  const protein = Number(p.protein_g || 0);
-  if (!protein || !p.price_krw) return Infinity;
-  return Math.round(Number(p.price_krw) / protein * 100);
-}
-
-function categoryIcon(p) {
-  const map = {
-    '유제품/음료': '🥛', '샐러드': '🥗', '닭가슴살/육가공': '🍗', '과자/바': '🍫',
-    '디저트': '🍦', '면': '🍜', '삼각김밥/주먹밥': '🍙', '샌드위치/버거': '🥪',
-    '즉석밥/죽': '🍚', '한식/분식': '🍲', '도시락': '🍱'
-  };
-  if (map[p.category]) return map[p.category];
-  return p.channel === 'mart' ? '🛒' : '🍱';
-}
-
-function fmtValue(value, status, unit = '') {
-  if (status === 'unknown' || value === null || value === undefined) return '—';
-  return `${value}${unit}`;
-}
-
-function escapeHtml(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
-}
-
 /** 링크·사진 주소는 http(s) 만 쓴다. */
 export function safeUrl(u) {
   return /^https?:\/\//i.test(u || '') ? String(u) : '';
@@ -425,101 +409,211 @@ function announce(node, text) {
   if (node) node.textContent = text;
 }
 
-/* ───────────────────────── 렌더 ───────────────────────── */
+/* ───────────────────────── 홈 ───────────────────────── */
 
 function renderAll() {
-  syncProfileForm();
-  renderFreshness();
-  renderHomeSections();
+  const prices = state.index.map(p => p.price_krw).filter(v => v > 0);
+  const range = $('budget-range');
+  range.min = Math.floor(Math.min(...prices) / 500) * 500;
+  range.max = Math.ceil(Math.max(...prices) / 100) * 100;
+  range.value = state.budget;
+  $('legend').innerHTML = GROUPS.map(([k, label]) => `<li class="g-${k}"><i></i>${label}</li>`).join('') +
+    '<li><i class="hollow"></i>가격 추정</li>';
+  $('data-freshness').textContent = `값과 영양 성분을 확인한 날은 ${verifiedRange(state.index)}입니다.`;
+  renderHome();
+  renderWashing();
   syncModeUi();
   renderRankingList();
-  renderCalcTab();
+  if (state.activeTab === 'calc') renderCalcTab();
   updateCompareDock();
+  if (state.query) renderSearch();
 }
 
-function renderFreshness() {
-  if (!el.dataFreshness) return;
-  const m = state.meta;
-  if (!m) { el.dataFreshness.textContent = ''; return; }
-  const hold = m.hold_count ? ` · 정보 부족 ${m.hold_count}` : '';
-  el.dataFreshness.textContent = `${m.total_count}건${hold} · 최근 확인 ${m.latest_verified_at || '-'}`;
+const inMode = (p, mode) => RANKING_MODES[mode].channels.includes(p.channel);
+
+function homeList() {
+  const list = state.index.filter(p => inMode(p, state.homeMode) && p.grade_eligible !== false &&
+    staleState(p) !== 'excluded' && p.price_krw <= state.budget);
+  const key = { protein: 'protein_g', ppr: 'ppr', cpd: 'cpd', npi: 'npi' }[state.homeSort];
+  return list.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1) || a.price_krw - b.price_krw);
 }
 
-// ── 홈 ──
-function renderHomeSections() {
-  // 「이번 주 새로 확인한 메뉴」 — 출시일 데이터가 없으므로 실제로 갱신되는 verified_at 을 쓴다.
-  const latest = (state.meta && state.meta.latest_verified_at) || '';
-  const latestAll = state.index.filter(p => p.verified_at === latest);
-  renderProductList(el.newItemsContainer, latestAll.slice().sort((a, b) => (b.ppr || 0) - (a.ppr || 0)).slice(0, 3),
-    'ppr', '아직 새로 확인된 메뉴가 없습니다.');
-  if (el.newItemsCount) {
-    // 확인일이 한 종류뿐이면 '새로 확인한'이라는 말이 성립하지 않는다 — 있는 그대로 적는다.
-    const distinctDates = new Set(state.index.map(p2 => p2.verified_at)).size;
-    el.newItemsCount.textContent = !latest ? ''
-      : (distinctDates <= 1
-        ? `${latest} 일괄 확인 · 갱신 이력이 쌓이면 이 자리에 변경분만 표시됩니다`
-        : `${latest} 확인 · ${latestAll.length}건`);
+function renderHome() {
+  $('budget-label').textContent = `${num(state.budget)}원`;
+  const range = $('budget-range');
+  const fill = (state.budget - range.min) / (range.max - range.min) * 100;
+  range.style.setProperty('--fill', `${fill}%`);
+  range.setAttribute('aria-valuetext', `${num(state.budget)}원까지`);
+  drawPlot();
+  renderHomeList();
+  renderPicked();
+}
+
+function drawPlot() {
+  const host = $('plot');
+  if (!state.index.length || !host.clientWidth) return;
+  const list = homeList();
+  const top = list.slice().sort((a, b) => b.protein_g - a.protein_g)[0] || null;
+  const selected = state.picked ? state.indexMap.get(state.picked) : null;
+  state.points = renderPlot(host, {
+    items: state.index,
+    budget: state.budget,
+    isLit: p => inMode(p, state.homeMode) && p.price_krw <= state.budget,
+    top,
+    selected
+  });
+  const lit = state.points.filter(pt => pt.lit).length;
+  $('plot-summary').textContent = `점 그림. 상품 ${num(state.points.length)}개의 값과 단백질입니다. ${RANKING_MODES[state.homeMode].label} ${num(state.budget)}원까지는 ${num(lit)}개입니다.` +
+    (top ? ` 등급을 매긴 것 가운데 단백질이 가장 많은 것은 ${top.brand} ${top.name}, ${num(top.price_krw)}원에 ${top.protein_g}g입니다.` : '');
+}
+
+function setupPlotEvents() {
+  const host = $('plot');
+
+  host.addEventListener('click', (e) => {
+    if (!state.points.length) return;
+    const box = host.getBoundingClientRect();
+    const x = e.clientX - box.left;
+    const y = e.clientY - box.top;
+    let best = Infinity;
+    for (const pt of state.points) {
+      const d = Math.hypot(pt.x - x, pt.y - y) + (pt.lit ? 0 : 3);
+      if (d < best) best = d;
+    }
+    if (best > 30) return;
+    // 같은 자리에 여러 상품이 겹치면 다시 누를 때 다음 것을 고른다.
+    const near = state.points.filter(pt => Math.hypot(pt.x - x, pt.y - y) + (pt.lit ? 0 : 3) <= best + 1.5)
+      .sort((a, b) => b.lit - a.lit);
+    const at = near.findIndex(pt => pt.p.menu_id === state.picked);
+    pick(near[(at + 1) % near.length].p, near.length);
+  });
+
+  host.addEventListener('keydown', (e) => {
+    const axis = { ArrowLeft: ['price_krw', -1], ArrowRight: ['price_krw', 1], ArrowDown: ['protein_g', -1], ArrowUp: ['protein_g', 1] }[e.key];
+    if (axis) {
+      e.preventDefault();
+      const [key, step] = axis;
+      const other = key === 'price_krw' ? 'protein_g' : 'price_krw';
+      const list = state.points.filter(pt => inMode(pt.p, state.homeMode)).map(pt => pt.p)
+        .sort((a, b) => a[key] - b[key] || a[other] - b[other]);
+      if (!list.length) return;
+      let at = list.findIndex(p => p.menu_id === state.picked);
+      if (at < 0) {
+        const near = list.findIndex(p => p.price_krw >= state.budget);
+        at = near < 0 ? list.length - 1 : near;
+      } else at = Math.min(list.length - 1, Math.max(0, at + step));
+      pick(list[at], 1);
+    } else if (e.key === 'Enter' && state.picked) {
+      e.preventDefault();
+      openDetailModal(state.indexMap.get(state.picked));
+    }
+  });
+
+  let width = 0;
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      if (host.clientWidth && host.clientWidth !== width) {
+        width = host.clientWidth;
+        drawPlot();
+      }
+    }).observe(host);
   }
-
-  let rec = state.index.filter(p => p.grade_eligible !== false && staleState(p) !== 'excluded');
-  if (state.homeFilter === 'best_ppr') rec = rec.slice().sort((a, b) => b.ppr - a.ppr);
-  else if (state.homeFilter === 'best_cpd') rec = rec.slice().sort((a, b) => b.cpd - a.cpd);
-  else if (state.homeFilter === 'best_npi') rec = rec.slice().sort((a, b) => b.npi - a.npi);
-  else rec = rec.filter(p => p.grade === 'A' || p.grade === 'B');
-  renderProductList(el.homeRecommendContainer, rec.slice(0, 5), state.homeFilter.replace('best_', '') || 'ppr');
-
-  const washing = state.index.filter(p => p.pw_tier === 'washing').slice(0, 2);
-  renderProductList(el.washingAlertContainer, washing, 'ppr', '이번 주 워싱 의심 판정은 없습니다.');
 }
 
-function renderSearchResults(q) {
-  const results = searchProducts(state.searchIndex, q, 30);
-  if (results.length === 0) {
-    el.homeRecommendContainer.innerHTML = `
-      <div class="empty-state">
-        <p><strong>"${escapeHtml(q)}"</strong> 검색 결과가 없습니다.</p>
-        <p class="empty-sub">아직 등록되지 않은 상품일 수 있습니다. 영양성분표 사진을 제보해 주시면 확인 후 등록합니다.</p>
-        <button class="btn" type="button" id="btn-empty-report">영양성분표 사진 제보하기</button>
-      </div>`;
-    const b = document.getElementById('btn-empty-report');
-    if (b) b.addEventListener('click', () => openReportSheet(null, q));
+function pick(p, samePlace) {
+  state.picked = p.menu_id;
+  state.samePlace = samePlace;
+  drawPlot();
+  renderPicked();
+}
+
+function renderPicked() {
+  const box = $('plot-picked');
+  box.innerHTML = '';
+  const p = state.picked && state.indexMap.get(state.picked);
+  if (!p) return;
+  box.appendChild(createRow(p, 'ppr'));
+  if (state.samePlace > 1) {
+    const note = document.createElement('p');
+    note.className = 'same';
+    note.textContent = `이 자리에 ${state.samePlace}개가 겹쳐 있습니다. 다시 누르면 다음 상품을 보여 줍니다.`;
+    box.appendChild(note);
+  }
+}
+
+function renderHomeList() {
+  const list = homeList();
+  $('home-count').textContent = `${num(state.budget)}원까지 ${num(list.length)}개`;
+  const host = $('home-list');
+  if (!list.length) {
+    const cheapest = state.index.filter(p => inMode(p, state.homeMode) && p.grade_eligible !== false &&
+      staleState(p) !== 'excluded').sort((a, b) => a.price_krw - b.price_krw)[0];
+    host.innerHTML = `<div class="state"><b>이 금액에는 상품이 없습니다</b><p>${cheapest
+      ? `가장 싼 상품은 ${num(cheapest.price_krw)}원입니다.`
+      : '180일 넘게 다시 확인하지 않은 상품은 목록에서 뺍니다.'}</p></div>`;
   } else {
-    renderProductList(el.homeRecommendContainer, results, 'ppr');
+    fillRows(host, list.slice(0, state.homeShown), state.homeSort === 'protein' ? 'ppr' : state.homeSort);
   }
-  announce(el.rankingCount, `검색 결과 ${results.length}건`);
+  const remain = list.length - state.homeShown;
+  $('home-more').hidden = remain <= 0;
+  $('home-more').textContent = remain > 0 ? `더 보기 (남은 ${num(remain)}개)` : '';
 }
 
-// ── 랭킹 ──
+function renderWashing() {
+  const list = state.index.filter(p => p.pw_tier === 'washing').slice(0, 2);
+  $('washing-section').hidden = !list.length;
+  fillRows($('washing-list'), list, 'ppr');
+}
+
+/** 검색 결과와 「결과 없음」은 검색칸 바로 아래에 보인다. */
+function renderSearch() {
+  const box = $('search-results');
+  const q = state.query;
+  box.hidden = !q;
+  $('home-main').hidden = !!q;
+  if (!q) {
+    box.innerHTML = '';
+    announce($('search-status'), '');
+    drawPlot();
+    return;
+  }
+  if (!state.index.length) {
+    box.innerHTML = '<p class="state">상품 목록이 아직 없습니다.</p>';
+    return;
+  }
+  const results = searchProducts(state.searchIndex, q, 30);
+  if (!results.length) {
+    box.innerHTML = `
+      <div class="state">
+        <b>「${escapeHtml(q)}」 검색 결과가 없습니다</b>
+        <p>아직 등록하지 않은 상품일 수 있습니다. 영양성분표 사진을 보내 주시면 확인해 등록합니다.</p>
+        <button class="btn" type="button" id="btn-empty-report">상품 알려 주기</button>
+      </div>`;
+    $('btn-empty-report').addEventListener('click', () => openReportSheet(null, q));
+  } else {
+    box.innerHTML = `<div class="list-head"><p>검색 결과 ${results.length}개</p></div><div class="rows"></div>`;
+    fillRows(box.querySelector('.rows'), results, 'ppr');
+  }
+  announce($('search-status'), `검색 결과 ${results.length}개`);
+}
+
+/* ───────────────────────── 랭킹 ───────────────────────── */
+
 function syncModeUi() {
-  const isStock = state.rankingMode === 'stock';
-  const per100 = document.querySelector('[data-sort="per100g"]');
-  const ppr = document.querySelector('[data-sort="ppr"]');
-  if (per100) per100.hidden = !isStock;
-  if (ppr) ppr.hidden = isStock;
-  document.querySelectorAll('[data-filter]').forEach(b => {
-    const only = b.dataset.modeOnly;
-    if (only) b.hidden = only !== state.rankingMode;
+  const mode = state.rankingMode;
+  const sort = $('ranking-sort');
+  sort.querySelector('[value="per100g"]').hidden = mode !== 'stock';
+  sort.querySelector('[value="per100g"]').disabled = mode !== 'stock';
+  sort.querySelector('[value="ppr"]').hidden = mode === 'stock';
+  sort.querySelector('[value="ppr"]').disabled = mode === 'stock';
+  sort.value = state.rankingSort;
+  $$('#ranking-filter [data-mode-only]').forEach(o => {
+    o.hidden = o.dataset.modeOnly !== mode;
+    o.disabled = o.dataset.modeOnly !== mode;
   });
-  document.querySelectorAll('[data-sort]').forEach(b => {
-    const on = b.dataset.sort === state.rankingSort;
-    b.classList.toggle('active', on);
-    if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(on));
-  });
-  const noteEl = document.getElementById('ranking-mode-note');
-  if (noteEl) noteEl.textContent = RANKING_MODES[state.rankingMode].note;
-  updateSortTip();
-}
-
-const SORT_TIPS = {
-  ppr: '<strong>가성비(PPR) 순:</strong> 1,000원당 단백질(g)이 많은 순서입니다.',
-  per100g: '<strong>단백질 100g당 가격 순:</strong> 대용량 제품을 같은 기준으로 비교합니다. 낮을수록 쌉니다.',
-  cpd: '<strong>칼로리 대비 단백질(CPD) 순:</strong> 100kcal당 단백질(g)이 높은 순서입니다.',
-  npi: '<strong>실질 단백질(NPI) 순:</strong> 원료 품질과 유해요소 감점을 반영한 보정 단백질(g) 순서입니다.'
-};
-
-function updateSortTip() {
-  const tip = document.getElementById('ranking-sort-tip-text');
-  if (tip) tip.innerHTML = SORT_TIPS[state.rankingSort] || SORT_TIPS.ppr;
+  $('ranking-filter').value = state.rankingFilter;
+  $('ranking-mode-note').textContent = RANKING_MODES[mode].note;
+  $('ranking-sort-tip').textContent = SORT_TIPS[state.rankingSort] || SORT_TIPS.ppr;
 }
 
 function renderRankingList() {
@@ -559,30 +653,89 @@ function renderRankingList() {
 
   state.rankingList = list;
   state.rankingRendered = 0;
-  el.rankingListContainer.innerHTML = '';
+  $('ranking-list-container').innerHTML = '';
   renderRankingChunk();
-  announce(el.rankingCount, `${mode.label} ${list.length}건`);
+  announce($('ranking-count'), `${mode.label} ${num(list.length)}개`);
 }
 
 /** 한 번에 50건씩 — 수백 건을 한꺼번에 그리면 중급 기기에서 화면이 멈춘다. */
 function renderRankingChunk() {
   const slice = state.rankingList.slice(state.rankingRendered, state.rankingRendered + PAGE_SIZE);
+  const host = $('ranking-list-container');
   if (state.rankingRendered === 0 && slice.length === 0) {
-    el.rankingListContainer.innerHTML = '<div class="empty-state"><p>조건에 맞는 메뉴가 없습니다.</p></div>';
+    host.innerHTML = '<div class="state"><b>조건에 맞는 상품이 없습니다</b><p>거르기나 범위를 바꿔 보세요.</p></div>';
   }
   const frag = document.createDocumentFragment();
-  for (const p of slice) frag.appendChild(createProductCardElement(p, state.rankingSort));
-  el.rankingListContainer.appendChild(frag);
+  for (const p of slice) frag.appendChild(createRow(p, state.rankingSort));
+  host.appendChild(frag);
   state.rankingRendered += slice.length;
 
-  if (el.rankingMore) {
-    const remain = state.rankingList.length - state.rankingRendered;
-    el.rankingMore.hidden = remain <= 0;
-    el.rankingMore.textContent = remain > 0 ? `${remain}건 더 보기` : '';
-  }
+  const remain = state.rankingList.length - state.rankingRendered;
+  $('ranking-more').hidden = remain <= 0;
+  $('ranking-more').textContent = remain > 0 ? `더 보기 (남은 ${num(remain)}개)` : '';
 }
 
-// ── 내 기준 ──
+/* ───────────────────────── 줄 ───────────────────────── */
+
+const ABSORPTION_MARK = { fast: '빠른 흡수', slow: '느린 흡수', unknown: '흡수 속도 모름' };
+
+/** 거의 모든 상품에 붙는 표지(원재료 없음, 오래된 확인일)는 줄에 넣지 않고 상세에서 말한다. */
+function marksFor(p) {
+  const marks = [];
+  if (p.grade_eligible === false) marks.push(['open', '등급 보류']);
+  else marks.push(['', `${p.grade}등급`]);
+  if (p.price_krw_status === 'estimated') marks.push(['open', '가격 추정']);
+  if (p.pw_tier === 'washing') marks.push(['warn', PW_TEXT.washing]);
+  else if (p.pw_tier === 'conditional') marks.push(['', PW_TEXT.conditional]);
+  else if (p.pw_tier === 'verified') marks.push(['', PW_TEXT.verified]);
+  if (p.clean_tier === 'clean') marks.push(['', '안심 원료']);
+  else if (p.clean_tier === 'warning') marks.push(['warn', '첨가물 주의']);
+  // 흡수 속도는 운동 후 추천과 전용 필터에서만 보여 준다.
+  if (((state.timing === 'post' && state.activeTab === 'calc') ||
+      (state.rankingFilter === 'fast_absorb' && state.activeTab === 'ranking')) && ABSORPTION_MARK[p.absorption]) {
+    marks.push(['', ABSORPTION_MARK[p.absorption]]);
+  }
+  return marks.map(([cls, text]) => `<span class="mark ${cls}">${text}</span>`).join(' ');
+}
+
+function metricHtml(p, metric) {
+  if (metric === 'cpd') return p.cpd == null ? '100kcal에 모름' : `100kcal에 ${p.cpd}g`;
+  if (metric === 'npi') return p.npi == null ? '품질 따지면 모름' : `품질 따지면 ${p.npi}g`;
+  if (metric === 'per100g') {
+    const v = pricePer100gProtein(p);
+    return isFinite(v) ? `100g에 ${num(v)}원` : '100g 값 모름';
+  }
+  return pprText(p);
+}
+
+/** 줄은 버튼이다 — div + click 은 키보드·스크린리더에서 존재하지 않는 것과 같다. */
+function createRow(p, metric = 'ppr') {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'row';
+  row.dataset.id = p.menu_id;
+  row.innerHTML = `
+    ${categoryArt(p.category)}
+    <span><b>${escapeHtml(p.name)}</b>
+      <small>${escapeHtml(p.brand)}, ${priceText(p)}</small>
+      <span class="marks">${marksFor(p)}</span></span>
+    <span class="pr"><em><span class="sr-only">단백질 </span>${valueText(p.protein_g, p.protein_g_status, 'g')}</em><small>${metricHtml(p, metric)}</small></span>`;
+  row.addEventListener('click', () => openDetailModal(p));
+  return row;
+}
+
+function fillRows(container, items, metric) {
+  container.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  items.forEach(p => frag.appendChild(createRow(p, metric)));
+  container.appendChild(frag);
+}
+
+/* ───────────────────────── 내 기준 ───────────────────────── */
+
+const MEAL_NAMES = { breakfast: '아침', lunch: '점심', dinner: '저녁', snack: '간식' };
+const GOAL_NAMES = { diet: '감량', lean_mass: '린매스업', bulk_up: '벌크업' };
+
 function renderCalcTab() {
   const timing = state.timing;
   const daily = computeDailyTargets({ ...state.userProfile, timing });
@@ -591,34 +744,37 @@ function renderCalcTab() {
     timing,
     state.userProfile.weight_kg
   );
+  const u = state.userProfile;
+  const mealName = MEAL_NAMES[meal.meal] || '한 끼';
+  const setText = (id, v) => { $(id).textContent = v; };
 
-  const mealNameMap = { breakfast: '아침', lunch: '점심', dinner: '저녁', snack: '간식' };
-  const setText = (id, v) => { const node = document.getElementById(id); if (node) node.textContent = v; };
-  const mealName = mealNameMap[meal.meal] || '한 끼';
-  setText('target-title-text', timing ? `${TIMING_LABELS[timing]} · ${mealName} 목표` : `오늘 ${mealName} 한 끼 목표`);
-  setText('target-tdee-badge', `TDEE ${daily.tdee.toLocaleString()} kcal`);
+  setText('profile-summary', `${u.gender === 'male' ? '남성' : '여성'} ${u.age}세, ${u.height_cm}cm, ${u.weight_kg}kg, ${GOAL_NAMES[u.goal] || u.goal}, ${MEAL_NAMES[u.meal] || ''} ${u.budget_krw >= 20000 ? '예산 제한 없음' : `${num(u.budget_krw)}원까지`}`);
+  setText('target-title-text', timing ? `${TIMING_LABELS[timing]} ${mealName} 목표` : `오늘 ${mealName} 한 끼 목표`);
 
   if (timing === 'post') {
     const t = TIMING_PROFILES.post;
-    setText('target-numbers-text', `단백질 ${t.protein_min}~${t.protein_max}g · 탄수 ${meal.C}g · ${meal.kcal} kcal`);
+    setText('target-numbers-text', `단백질 ${t.protein_min}~${t.protein_max}g, 탄수 ${meal.C}g, ${num(meal.kcal)}kcal`);
   } else if (timing === 'pre') {
-    setText('target-numbers-text', `탄수 ${meal.C}g · 단백질 ${meal.P}g · ${meal.kcal} kcal`);
+    setText('target-numbers-text', `탄수 ${meal.C}g, 단백질 ${meal.P}g, ${num(meal.kcal)}kcal`);
   } else if (timing === 'rest') {
-    // 끼당 표시는 실제 채점에 쓰는 타깃(clamp 20~45g 적용분)이어야 한다 — P_day/3 을 적으면 화면과 추천이 갈린다.
-    setText('target-numbers-text', `오늘 단백질 ${daily.P_day}g · 이 끼니 목표 ${meal.P}g · ${meal.kcal} kcal`);
+    // 끼당 표시는 실제 채점에 쓰는 타깃(clamp 적용분)이어야 화면과 추천이 갈리지 않는다.
+    setText('target-numbers-text', `단백질 ${meal.P}g, ${num(meal.kcal)}kcal (하루 단백질 ${daily.P_day}g)`);
   } else {
-    setText('target-numbers-text', `${meal.kcal} kcal · 단백질 ${meal.P}g · 나트륨 ${meal.Na}mg 이하`);
+    setText('target-numbers-text', `${num(meal.kcal)}kcal, 단백질 ${meal.P}g, 나트륨 ${num(meal.Na)}mg 이하`);
   }
   renderTimingBasis(timing);
-  // 산식은 실제 계산 순서를 그대로 적는다(예전에는 PAL·목적계수가 빠져 있었다).
-  const goalLabel = { diet: '감량', lean_mass: '린매스업', bulk_up: '벌크업' }[daily.goal] || daily.goal;
-  const palUsed = (daily.tdee / daily.bmr).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
   setText('target-formula-text',
-    `BMR ${daily.bmr.toLocaleString()} × 활동 ${palUsed} = TDEE ${daily.tdee.toLocaleString()} → ${goalLabel} 보정 1일 ${daily.kcal_day.toLocaleString()}kcal × 끼니 ${meal.ratio} = ${meal.kcal}kcal (Mifflin-St Jeor)`);
+    `기초대사량 ${num(daily.bmr)}kcal에 활동량을 더하면 하루에 ${num(daily.tdee)}kcal를 씁니다. ${GOAL_NAMES[daily.goal] || daily.goal} 목표의 하루 ${num(daily.kcal_day)}kcal 가운데 ${mealName} 몫은 ${Math.round(meal.ratio * 100)}%입니다.`);
 
+  const box = $('calc-result-container');
   if (!state.products.length) {
-    el.calcResultContainer.innerHTML = '<div class="empty-state"><p>추천 계산에 필요한 데이터를 불러오는 중입니다…</p></div>';
-    ensureFullData().then(() => { if (state.activeTab === 'calc') renderCalcTab(); });
+    box.innerHTML = '<p class="state">추천에 쓰는 상품 정보를 불러오는 중입니다.</p>';
+    ensureFullData().then(list => {
+      if (!list.length) {
+        box.innerHTML = errorBlock('상품 상세 정보를 읽지 못했습니다.');
+        box.querySelector('[data-retry]').addEventListener('click', renderCalcTab);
+      } else if (state.activeTab === 'calc') renderCalcTab();
+    });
     return;
   }
 
@@ -661,55 +817,47 @@ function renderCalcTab() {
   }
 }
 
-const ABSORPTION_TAGS = {
-  fast: '<span class="tag tag-fast">⚡ 빠른 흡수</span>',
-  slow: '<span class="tag tag-slow">느린 흡수</span>',
-  unknown: '<span class="tag tag-muted">흡수 속도 정보 없음</span>'
-};
-
 /** 타이밍 수치의 출처를 화면에 적는다 — 근거 없는 숫자를 내놓지 않는다(서비스 규칙 3). */
 function renderTimingBasis(timing) {
-  const node = document.getElementById('target-basis-text');
-  if (!node) return;
-  if (!timing) { node.hidden = true; node.innerHTML = ''; return; }
-
-  const issnProtein = '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/" target="_blank" rel="noopener noreferrer">ISSN 2017 단백질·운동</a>';
+  const node = $('target-basis-text');
+  const issnProtein = '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/" target="_blank" rel="noopener noreferrer">ISSN 2017 단백질과 운동</a>';
   const issnTiming = '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5596471/" target="_blank" rel="noopener noreferrer">ISSN 2017 영양 타이밍</a>';
   const kg = state.userProfile.weight_kg;
-  const text = {
-    pre: `기준: 한 끼 단백질 0.25g/kg(${issnProtein}) · 탄수 ${TIMING_PROFILES.pre.carb_per_kg}g/kg — 1~4g/kg/day(${issnTiming})의 하단을 3끼로 나눈 환산값입니다. 체중 ${kg}kg 기준. 소화 부담은 개인차가 큽니다.`,
-    post: `기준: 1회 ${TIMING_PROFILES.post.protein_min}~${TIMING_PROFILES.post.protein_max}g(${issnProtein}) · 탄수 ${TIMING_PROFILES.post.carb_per_kg}g/kg, 직후~2시간(${issnTiming}). 체중 ${kg}kg 기준.`,
-    rest: `기준: 1일 1.4~2.0g/kg, 3~4시간 간격 분배(${issnProtein}). 운동을 쉰 날에도 하루 총량은 내리지 않습니다.`
+  const text = timing && {
+    pre: `기준은 한 끼 단백질 체중 1kg당 0.25g(${issnProtein}), 탄수 1kg당 ${TIMING_PROFILES.pre.carb_per_kg}g입니다. 탄수는 하루 1kg당 1~4g(${issnTiming})의 아래쪽 값을 세 끼로 나눈 환산값입니다. 체중 ${kg}kg 기준이며 소화 부담은 사람마다 다릅니다.`,
+    post: `기준은 한 번에 단백질 ${TIMING_PROFILES.post.protein_min}~${TIMING_PROFILES.post.protein_max}g(${issnProtein}), 운동 직후부터 2시간 안에 탄수 체중 1kg당 ${TIMING_PROFILES.post.carb_per_kg}g(${issnTiming})입니다. 체중 ${kg}kg 기준입니다.`,
+    rest: `기준은 하루 체중 1kg당 1.4~2.0g을 3~4시간 간격으로 나눠 먹는 것입니다(${issnProtein}). 운동을 쉰 날에도 하루 총량은 줄이지 않습니다.`
   }[timing];
-
-  if (!text) { node.hidden = true; node.innerHTML = ''; return; }
-  node.innerHTML = text;
-  node.hidden = false;
+  node.innerHTML = text || '';
+  node.hidden = !text;
 }
 
 function renderSingleRecommendations(items) {
-  el.calcResultContainer.innerHTML = '';
-  if (items.length === 0) {
-    el.calcResultContainer.innerHTML = '<div class="empty-state"><p>조건에 맞는 단품 추천이 없습니다. 예산을 늘려 보세요.</p></div>';
+  const box = $('calc-result-container');
+  box.innerHTML = '';
+  if (!items.length) {
+    box.innerHTML = '<div class="state"><b>조건에 맞는 단품이 없습니다</b><p>예산을 올려 보세요.</p></div>';
     return;
   }
+  const host = document.createElement('div');
+  host.className = 'rows';
   items.forEach(({ product, fitScore, reason }) => {
-    const card = createProductCardElement(product, 'ppr');
-    const reasonBox = document.createElement('span');
-    reasonBox.className = 'combo-reason';
-    reasonBox.innerHTML = `<strong>적합도 ${fitScore}점:</strong> ${escapeHtml(reason)}`;
-    card.appendChild(reasonBox);
-    el.calcResultContainer.appendChild(card);
+    const row = createRow(product, 'ppr');
+    const why = document.createElement('span');
+    why.className = 'extra';
+    why.innerHTML = `<strong>적합도 ${fitScore}점.</strong> ${escapeHtml(plain(reason))}`;
+    row.appendChild(why);
+    host.appendChild(row);
   });
+  box.appendChild(host);
 }
 
 function renderComboRecommendations(combos, meal) {
-  el.calcResultContainer.innerHTML = '';
-  if (combos.length === 0) {
-    el.calcResultContainer.innerHTML = `<div class="empty-state">
-      <p>조건을 만족하는 한 끼 조합을 찾지 못했습니다.</p>
-      <p class="empty-sub">예산을 올리거나 끼니를 바꿔 보세요. 나트륨이 한 끼 목표의 150%를 넘는 조합은 추천에서 제외됩니다.</p>
-    </div>`;
+  const box = $('calc-result-container');
+  box.innerHTML = '';
+  if (!combos.length) {
+    box.innerHTML = `<div class="state"><b>조건을 만족하는 한 끼 조합이 없습니다</b>
+      <p>예산을 올리거나 끼니를 바꿔 보세요. 나트륨이 한 끼 목표의 150%를 넘는 조합은 뺍니다.</p></div>`;
     return;
   }
 
@@ -717,374 +865,215 @@ function renderComboRecommendations(combos, meal) {
   const best = combos[0];
   if (best && (best.score < 40 || combos.length < 3)) {
     const note = document.createElement('p');
-    note.className = 'combo-caveat';
+    note.className = 'caveat';
     const fill = Math.round((best.aggregate.kcal / meal.kcal) * 100);
-    note.textContent = `지금 등록된 메뉴로는 이 목표(${meal.kcal}kcal)를 채우는 조합이 많지 않습니다. 가장 가까운 조합도 목표의 ${fill}% 수준입니다. 예산을 올리거나 끼니 비중을 조정해 보세요.`;
-    el.calcResultContainer.appendChild(note);
+    note.textContent = `등록된 상품으로는 ${num(meal.kcal)}kcal 목표를 채우는 조합이 많지 않습니다. 가장 가까운 조합도 목표의 ${fill}% 수준입니다. 예산을 올리거나 끼니를 바꿔 보세요.`;
+    box.appendChild(note);
   }
 
   combos.forEach((c, idx) => {
     const card = document.createElement('article');
-    card.className = 'combo-card';
+    card.className = 'combo';
     const naPct = meal.Na ? Math.round((c.aggregate.sodium_mg / meal.Na) * 100) : 0;
-
     card.innerHTML = `
-      <div class="combo-header">
-        <span class="combo-rank">추천 조합 #${idx + 1}</span>
-        <span class="combo-score-badge">적합도 ${c.score}점</span>
-      </div>
-      <h3 class="combo-title">${escapeHtml(c.aggregate.name)}</h3>
-      <div class="combo-meta">
-        ${c.aggregate.price_krw.toLocaleString()}원 · ${c.aggregate.kcal}kcal · 단백질 ${c.aggregate.protein_g}g · 나트륨 ${c.aggregate.sodium_mg}mg (한 끼 목표의 ${naPct}%)
-      </div>
-      <div class="combo-reason">${escapeHtml(c.reason)}</div>
-      <div class="combo-items"></div>
-    `;
-
-    const itemsWrap = card.querySelector('.combo-items');
+      <h3>${idx + 1}번 조합, 적합도 ${c.score}점</h3>
+      <p class="sum">${num(c.aggregate.price_krw)}원에 단백질 ${c.aggregate.protein_g}g, ${num(c.aggregate.kcal)}kcal, 나트륨 ${num(c.aggregate.sodium_mg)}mg(한 끼 목표의 ${naPct}%)</p>
+      <p>${escapeHtml(plain(c.reason))}</p>
+      <ul></ul>`;
+    const list = card.querySelector('ul');
     c.items.forEach(m => {
+      const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'combo-item-btn';
-      b.textContent = `${m.name} · ${Number(m.price_krw).toLocaleString()}원`;
+      b.innerHTML = `<span>${escapeHtml(m.name)}</span><span>${priceText(m)}</span>`;
       b.addEventListener('click', () => openDetailModal(m));
-      itemsWrap.appendChild(b);
+      li.appendChild(b);
+      list.appendChild(li);
     });
-
-    el.calcResultContainer.appendChild(card);
+    box.appendChild(card);
   });
 }
 
-/* ───────────────────────── 카드 ───────────────────────── */
-
-function renderProductList(container, items, highlightMetric = 'ppr', emptyText = '해당하는 메뉴가 없습니다.') {
-  if (!container) return;
-  container.innerHTML = '';
-  if (!items || items.length === 0) {
-    container.innerHTML = `<div class="empty-state"><p>${escapeHtml(emptyText)}</p></div>`;
-    return;
-  }
-  const frag = document.createDocumentFragment();
-  items.forEach(p => frag.appendChild(createProductCardElement(p, highlightMetric)));
-  container.appendChild(frag);
-}
-
-function createProductCardElement(p, highlightMetric = 'ppr') {
-  // 카드는 버튼이다 — div + click 은 키보드·스크린리더에서 존재하지 않는 것과 같다.
-  const card = document.createElement('button');
-  card.type = 'button';
-  card.className = 'card';
-
-  const hold = p.grade_eligible === false;
-  const stale = staleState(p);
-
-  let tagsHtml = '';
-  if (hold) {
-    tagsHtml += '<span class="tag tag-hold">정보 부족 · 등급 보류</span>';
-  } else if (p.pw_tier === 'washing') {
-    tagsHtml += `<span class="tag tag-washing">워싱 의심 ${p.pw}점</span>`;
-  } else if (p.pw_tier === 'conditional') {
-    tagsHtml += '<span class="tag tag-conditional">기준 일부 충족</span>';
-  } else if (p.pw_tier === 'verified') {
-    tagsHtml += '<span class="tag tag-verified">검증 고단백</span>';
-  }
-
-  if (p.clean_tier === 'clean') tagsHtml += '<span class="tag tag-clean">안심 원료</span>';
-  else if (p.clean_tier === 'warning') tagsHtml += '<span class="tag tag-additive">첨가물 주의</span>';
-  else if (p.clean_tier === 'unknown') tagsHtml += '<span class="tag tag-muted">원재료 정보 없음</span>';
-
-  // 흡수 속도는 운동 후 추천과 전용 필터에서만 보여 준다 — 다른 화면에서는 판단에 쓰이지 않는 정보다.
-  if ((state.timing === 'post' && state.activeTab === 'calc') ||
-      (state.rankingFilter === 'fast_absorb' && state.activeTab === 'ranking')) {
-    if (ABSORPTION_TAGS[p.absorption]) tagsHtml += ABSORPTION_TAGS[p.absorption];
-  }
-
-  if (stale === 'stale') tagsHtml += '<span class="tag tag-muted">확인한 지 오래됨</span>';
-  if (p.price_krw_status === 'estimated') tagsHtml += '<span class="tag tag-estimate">가격 추정</span>';
-
-  const priceText = p.price_krw_status === 'unknown'
-    ? '가격 미확인'
-    : `${Number(p.price_krw).toLocaleString()}원${p.price_krw_status === 'estimated' ? '(추정)' : ''}`;
-
-  const metricHtml = highlightMetric === 'per100g'
-    ? `<span class="metric-item strong">100g당 ${pricePer100gProtein(p).toLocaleString()}원</span>
-       <span class="metric-item">CPD ${p.cpd}</span>
-       <span class="metric-item">NPI ${p.npi}</span>`
-    : `<span class="metric-item ${highlightMetric === 'ppr' ? 'strong' : ''}">PPR ${p.ppr}</span>
-       <span class="metric-item ${highlightMetric === 'cpd' ? 'strong' : ''}">CPD ${p.cpd}</span>
-       <span class="metric-item ${highlightMetric === 'npi' ? 'strong' : ''}">NPI ${p.npi}</span>`;
-
-  const stampClass = hold ? 'grade-hold' : `grade-${p.grade}`;
-  const stampText = hold ? '?' : p.grade;
-  const stampLabel = hold ? '등급 보류' : `종합 ${p.grade}등급`;
-
-  const imageUrl = safeUrl(p.image_url);
-  const photoHtml = imageUrl
-    ? `<img src="${escapeHtml(imageUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">
-       <span class="fallback-emoji" aria-hidden="true" style="display:none;">${categoryIcon(p)}</span>`
-    : `<span class="fallback-emoji" aria-hidden="true">${categoryIcon(p)}</span>`;
-
-  card.innerHTML = `
-    <span class="card-row">
-      <span class="card-photo">${photoHtml}</span>
-      <span class="card-info">
-        <span class="card-title">${escapeHtml(p.name)}</span>
-        <span class="card-meta">${escapeHtml(p.brand)} · ${CH_LABEL[p.channel] || '기타'} · ${p.serving_g ? p.serving_g + 'g' : '—'} · ${priceText}</span>
-        <span class="card-metrics">${metricHtml}</span>
-        <span class="card-tags">${tagsHtml}</span>
-      </span>
-      <span class="grade-stamp ${stampClass}" aria-hidden="true">${stampText}</span>
-    </span>
-    <span class="sr-only">${stampLabel}</span>
-  `;
-
-  const photo = card.querySelector('.card-photo img');
-  if (photo) {
-    photo.addEventListener('error', () => {
-      photo.style.display = 'none';
-      photo.nextElementSibling.style.display = 'flex';
-    });
-  }
-
-  card.addEventListener('click', () => openDetailModal(p));
-  return card;
-}
-
-/* ───────────────────────── 상세 시트 ───────────────────────── */
+/* ───────────────────────── 상품 정보 ───────────────────────── */
 
 async function openDetailModal(pLight) {
-  if (!el.sheetDetail.open) el.sheetDetail.showModal();
-  el.sheetDetailContent.innerHTML = '<div class="empty-state"><p>불러오는 중…</p></div>';
+  const dlg = $('sheet-detail');
+  const body = $('sheet-detail-content');
+  if (!dlg.open) dlg.showModal();
+  state.activeProduct = null;
+  $('detail-tray').hidden = true;
+  body.innerHTML = '<p class="state">상품 정보를 불러오는 중입니다.</p>';
 
-  await ensureFullData();
+  const list = await ensureFullData();
+  if (!list.length) {
+    body.innerHTML = errorBlock('상품 상세 정보를 읽지 못했습니다.');
+    body.querySelector('[data-retry]').addEventListener('click', () => openDetailModal(pLight));
+    return;
+  }
   const p = findFull(pLight.menu_id) || pLight;
   state.activeProduct = p;
 
   const hold = p.grade_eligible === false;
-  const isComparing = state.compareList.includes(p.menu_id);
-  const chLabel = CH_LABEL[p.channel] || '기타';
-
-  const heroUrl = safeUrl(p.image_url);
-  const sourceUrl = safeUrl(p.source_url);
-  const heroImageHtml = heroUrl
-    ? `<div class="detail-hero-photo"><img src="${escapeHtml(heroUrl)}" alt="" referrerpolicy="no-referrer"></div>`
-    : '';
-
-  el.sheetDetailContent.innerHTML = `
-    ${heroImageHtml}
-    <div class="detail-head">
-      <div>
-        <div class="detail-brand">${escapeHtml(p.brand)} · ${chLabel} · ${escapeHtml(p.category)}</div>
-        <h2 class="detail-name">${escapeHtml(p.name)}</h2>
-        <div class="detail-price">${p.price_krw_status === 'unknown' ? '가격 미확인' : Number(p.price_krw).toLocaleString() + '원'}
-          ${p.price_krw_status === 'estimated' ? '<span class="tag tag-estimate">추정가</span>' : ''}</div>
-      </div>
-      <div class="grade-stamp ${hold ? 'grade-hold' : 'grade-' + p.grade} detail-stamp" aria-hidden="true">${hold ? '?' : p.grade}</div>
-    </div>
-
-    ${hold ? renderHoldNotice(p) : ''}
-    ${renderMetricCards(p, hold)}
-    ${hold ? '' : renderWhyBlock(p)}
-    ${renderWashingBlock(p)}
-    ${renderCleanBlock(p)}
-    ${renderAbsorptionBlock(p)}
-    ${renderNutritionTable(p)}
-    ${renderGuideBox()}
-
-    <div class="btn-group">
-      <button class="btn ${isComparing ? 'btn-brand' : ''}" type="button" id="btn-toggle-compare">
-        ${isComparing ? '비교함에 담김' : '비교 담기 (최대 3개)'}
-      </button>
-      <button class="btn" type="button" id="btn-open-report">오류 신고</button>
-    </div>
-
-    <div class="detail-source">
-      출처 ${escapeHtml(p.source_type)}
-      ${sourceUrl ? `· <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">원본 보기</a>` : '· 패키지 촬영본'}
-      · 확인일 ${escapeHtml(p.verified_at)} · 룰 ${escapeHtml(p.rule_version)}
-    </div>
-  `;
-
-  const heroImg = el.sheetDetailContent.querySelector('.detail-hero-photo img');
-  if (heroImg) heroImg.addEventListener('error', () => { heroImg.parentElement.style.display = 'none'; });
-
+  body.innerHTML = [
+    renderPriceTag(p),
+    renderPriceNote(p),
+    hold ? renderHoldNotice(p) : renderWhyBlock(p),
+    renderCompareBars(p),
+    renderWashingBlock(p),
+    renderCleanBlock(p),
+    renderAbsorptionBlock(p),
+    renderNutritionTable(p),
+    renderGuideBox(),
+    renderSource(p)
+  ].join('');
+  body.scrollTop = 0;
   bindDetailEvents(p);
+  updateDetailTray();
+}
+
+function renderPriceTag(p) {
+  const price = p.price_krw_status === 'unknown' || !p.price_krw
+    ? '모름' : `${num(p.price_krw)}<i>원</i>`;
+  const gram = (v, status) => (known(v, status) ? `${v}<i>g</i>` : '모름');
+  const serving = p.serving_g ? `${num(p.serving_g)}g${p.serving_g_status === 'estimated' ? '(어림)' : ''}` : '';
+  return `
+    <div class="tag">
+      <div class="tag-name">${categoryArt(p.category)}
+        <small>${escapeHtml([p.brand, CH_LABEL[p.channel], serving].filter(Boolean).join(', '))}</small>
+        <h2>${escapeHtml(p.name)}</h2></div>
+      <dl>
+        <div><dt>${p.price_krw_status === 'estimated' ? '값(가격 추정)' : '값'}</dt><dd>${price}</dd></div>
+        <div><dt>단백질</dt><dd>${gram(p.protein_g, p.protein_g_status)}</dd></div>
+        <div><dt>1,000원에</dt><dd>${p.price_krw_status === 'unknown' ? '모름' : gram(p.ppr)}</dd></div>
+        <div><dt>100kcal에</dt><dd>${gram(p.cpd)}</dd></div>
+        <div class="wide"><dt>품질 따진 단백질</dt><dd>${gram(p.npi)}</dd></div>
+      </dl>
+    </div>`;
+}
+
+function renderPriceNote(p) {
+  if (p.price_krw_status !== 'estimated') return '';
+  return `<section class="sec"><h3>가격 추정</h3><p>공개 자료에 가격이 없어 어림한 값입니다. 「1,000원에」 수치도 이 값으로 셈한 것입니다.</p></section>`;
 }
 
 function renderHoldNotice(p) {
   const reason = p.grade_hold_reason || {};
-  const labels = {
-    kcal: '열량', protein_g: '단백질', price_krw: '가격',
-    sodium_mg: '나트륨', sat_fat_g: '포화지방', sugar_g: '당류'
-  };
-  const missing = (reason.missing_required || []).map(f => labels[f] || f);
-  const unknown = (reason.unknown_penalty_inputs || []).map(f => labels[f] || f);
+  const missing = (reason.missing_required || []).map(fieldName);
+  const unknown = (reason.unknown_penalty_inputs || []).map(fieldName);
   const parts = [];
-  if (missing.length) parts.push(`${missing.join('·')} 값이 실측이 아님`);
-  if (unknown.length) parts.push(`${unknown.join('·')} 정보 없음`);
+  if (missing.length) parts.push(`${missing.join(', ')} 값을 실제로 확인하지 못했습니다.`);
+  if (unknown.length) parts.push(`${unknown.join(', ')} 정보가 없습니다.`);
 
   return `
-    <div class="hold-notice">
-      <div class="hold-title">등급을 매기지 않았습니다</div>
-      <p>${escapeHtml(parts.join(' · ') || '판정에 필요한 값이 부족합니다')}. 감점이 없는 것과 정보가 없는 것은 다르므로, 확인되지 않은 값으로 등급을 만들지 않습니다.</p>
-      <button class="btn" type="button" id="btn-hold-report">영양성분표 사진 제보하기</button>
-    </div>`;
+    <section class="sec">
+      <h3>등급 보류</h3>
+      <p>${escapeHtml(parts.join(' ') || '판정에 필요한 값이 부족합니다.')} 확인하지 못한 값으로는 등급을 매기지 않습니다.</p>
+      <button class="btn" type="button" id="btn-hold-report">영양성분표 알려 주기</button>
+    </section>`;
 }
 
-function renderMetricCards(p, hold) {
-  const cell = (badge, cls, val, unit, grade) => `
-    <div class="metric-card">
-      <span class="metric-badge-chip ${cls}">${badge}</span>
-      <div class="metric-val">${val}</div>
-      <div class="metric-label">${unit}</div>
-      ${grade ? `<span class="metric-grade-pill metric-grade-${grade}">${grade}등급</span>`
-              : '<span class="metric-grade-pill metric-grade-hold">보류</span>'}
-    </div>`;
-  return `<div class="metric-grid">
-    ${cell('PPR 가성비', 'badge-ppr', p.ppr, 'g / 1,000원', p.ppr_grade)}
-    ${cell('CPD 칼로리 대비', 'badge-cpd', p.cpd, 'g / 100kcal', p.cpd_grade)}
-    ${cell('NPI 실질 단백질', 'badge-npi', p.npi, '보정 g', hold ? null : p.npi_grade)}
-  </div>`;
-}
-
-/** 「이 등급이 나온 이유」 — 교육 문단 대신 이 제품의 대입 과정을 보여준다. */
+/** 「이 등급이 나온 이유」 — 빌드가 저장한 값과 등급을 그대로 읽어 적는다. */
 function renderWhyBlock(p) {
   const snapshot = (state.meta && state.meta.rules_snapshot) || {};
   const cut = (snapshot.cutoffs && snapshot.cutoffs.total_grade) || { A: 3.3, B: 2.3, C: 1.3 };
-  const qMap = { Q1: 1.0, Q2: 0.9, Q3: 0.8, Q4: 0.7, Q5: 0.6 };
-  const q = qMap[p.protein_source] !== undefined ? qMap[p.protein_source] : 0.6;
-  const qLabel = qMap[p.protein_source] !== undefined ? p.protein_source : '원료 정보 없음';
-
   const penalties = p.penalties || [];
-  const sumDeduction = Math.min(0.5, penalties.reduce((s, x) => s + (x.deduction || 0), 0));
-  const bonus = p.fiber_bonus ? p.fiber_bonus.bonus : 0;
   const penaltyText = penalties.length
-    ? penalties.map(x => `${x.label} −${x.deduction}${x.estimated ? '(추정)' : ''}`).join(' · ')
-    : '감점 없음';
+    ? penalties.map(x => `${plain(x.label)}${x.estimated ? '(추정)' : ''}`).join(', ')
+    : '없음';
+  const unresolved = (p.penalty_unresolved || []).map(fieldName);
   const demoted = p.pw_tier === 'washing';
 
   return `
-    <section class="why-block">
-      <h3 class="why-title">이 등급이 나온 이유</h3>
-      <div class="why-line">
-        PPR ${p.ppr} <b>${p.ppr_grade}</b> · CPD ${p.cpd} <b>${p.cpd_grade}</b> · NPI ${p.npi} <b>${p.npi_grade}</b>
-        → 평균 <b>${p.grade_avg}</b> (A등급 기준 ${cut.A}) → 종합 <b>${p.grade}</b>${demoted ? ' <span class="why-demote">(워싱 판정으로 1단계 강등)</span>' : ''}
-      </div>
-      <div class="why-formula">
-        NPI = 단백질 ${p.protein_g}g × 원료 ${q}(${escapeHtml(qLabel)}) × (1 − 감점 ${sumDeduction.toFixed(2)})${bonus ? ` + 식이섬유 ${bonus}` : ''} = <b>${p.npi}</b>
-      </div>
-      <div class="why-penalties">감점 요인: ${escapeHtml(penaltyText)}</div>
-      ${(p.penalty_unresolved && p.penalty_unresolved.length)
-        ? `<div class="why-unresolved">확인되지 않아 판정하지 못한 항목: ${escapeHtml(p.penalty_unresolved.join(', '))}</div>` : ''}
+    <section class="sec">
+      <h3>종합 ${p.grade}등급</h3>
+      <ul>
+        <li><span>1,000원에 ${p.ppr}g</span><span>${p.ppr_grade}등급</span></li>
+        <li><span>100kcal에 ${p.cpd}g</span><span>${p.cpd_grade}등급</span></li>
+        <li><span>품질 따진 단백질 ${p.npi}g</span><span>${p.npi_grade}등급</span></li>
+      </ul>
+      <p>세 등급의 평균은 4점 만점에 ${p.grade_avg}점입니다. ${cut.A}점 이상이 A등급입니다.${demoted ? ' 고단백 표시를 따져 볼 상품이라 한 단계 내렸습니다.' : ''}</p>
+      <p>품질 따진 단백질에서 줄인 이유: ${escapeHtml(penaltyText)}.${p.fiber_bonus ? ` 식이섬유로 ${p.fiber_bonus.bonus}g을 더했습니다.` : ''}</p>
+      ${unresolved.length ? `<p>정보가 없어 따지지 못한 것: ${escapeHtml(unresolved.join(', '))}.</p>` : ''}
     </section>`;
+}
+
+/** 같은 종류(등급을 매긴 것)의 가운데 값과 견준다. 저장된 값을 늘어놓을 뿐 새 판정은 하지 않는다. */
+function renderCompareBars(p) {
+  if (p.grade_eligible === false) return '';
+  const same = state.products.filter(x => x.category === p.category && x.grade_eligible !== false);
+  if (same.length < 3) return '';
+  const rows = [['1,000원에', p.ppr, median(same.map(x => x.ppr))], ['100kcal에', p.cpd, median(same.map(x => x.cpd))]]
+    .map(([label, mine, mid]) => {
+      const max = Math.max(mine, mid, 1);
+      return `<div class="bar"><span>${label}</span><i style="width:${Math.round(mine / max * 100)}%"></i><b>${mine}g</b></div>
+        <div class="bar"><span>가운데 값</span><i class="mid" style="width:${Math.round(mid / max * 100)}%"></i><b>${mid}g</b></div>`;
+    }).join('');
+  const kind = p.category === '기타' ? '기타로 묶인 상품' : categoryName(p.category);
+  return `<section class="sec"><h3>같은 ${escapeHtml(kind)} ${num(same.length)}개와 견주면</h3>${rows}</section>`;
 }
 
 function renderWashingBlock(p) {
   if (!p.pw_tier) {
-    return `<section class="washing-block washing-none">
-      <div class="washing-head">프로틴 워싱 점검 <span class="tag tag-muted">대상 아님</span></div>
-      <p>단백질을 내세운 표기가 없어 점검 대상이 아닙니다. 단백질이 적다는 뜻이 아니라, 광고 표기와 실제 함량의 차이를 따지는 지표가 적용되지 않는다는 뜻입니다.</p>
-    </section>`;
+    return `<section class="sec"><h3>고단백 표시 점검</h3>
+      <p>단백질을 내세운 표시가 없어 점검하지 않습니다. 단백질이 적다는 뜻은 아닙니다.</p></section>`;
   }
-  const tierClass = p.pw_tier === 'washing' ? 'washing-bad' : (p.pw_tier === 'conditional' ? 'washing-warn' : 'washing-good');
   const rows = (p.pw_breakdown || [])
     .filter(b => b.code !== 'W1' && b.score > 0)
-    .map(b => `<li><b>${b.code}</b> ${escapeHtml(b.reason)} <span class="washing-score">+${b.score}</span></li>`)
+    .map(b => `<li><span>${escapeHtml(plain(b.reason))}</span><span>${b.score}점</span></li>`)
     .join('');
   return `
-    <section class="washing-block ${tierClass}">
-      <div class="washing-head">프로틴 워싱 점검 <b>${escapeHtml(p.pw_label)}</b> · ${p.pw}점</div>
-      ${rows ? `<ul class="washing-list">${rows}</ul>` : '<p>법적 고단백 기준을 충족하고 감점 조항에 걸리지 않았습니다.</p>'}
+    <section class="sec">
+      <h3>고단백 표시 점검</h3>
+      <div class="verdict${p.pw_tier === 'washing' ? ' bad' : ''}">${PW_TEXT[p.pw_tier]}</div>
+      <p>점검 점수 ${p.pw}점. 0점에 가까울수록 표시와 내용이 맞고, 50점부터는 따져 볼 상품입니다.</p>
+      ${rows ? `<ul>${rows}</ul>` : '<p>법에서 정한 고단백 기준을 채웠고 감점 항목이 없습니다.</p>'}
     </section>`;
 }
 
 const DICT_BY_NAME = new Map(INGREDIENT_DICTIONARY.map(d => [d.name, d]));
+const TIER_NAMES = { 1: '안심', 2: '일반', 3: '주의', 4: '기피' };
 
-/** 「이 타이밍에 맞는 이유」 — 흡수 속도 판정과 그 근거를 원재료 이름으로 밝힌다. */
 function renderAbsorptionBlock(p) {
-  const labels = { fast: '빠른 흡수', medium: '보통', slow: '느린 흡수', unknown: '판정하지 않음' };
-  const label = labels[p.absorption] || labels.unknown;
-  const basis = (p.absorption_basis || []).map(escapeHtml).join(' · ');
-
-  const body = (!p.absorption || p.absorption === 'unknown')
-    ? '원재료를 확보하지 못했거나 분류할 수 있는 단백질 원천이 없어 흡수 속도를 판정하지 않았습니다. 제품명으로 추정하지 않습니다.'
-    : `판정 근거 원재료: ${basis}`;
-
+  const labels = { fast: '빠른 흡수', medium: '보통', slow: '느린 흡수' };
+  const label = labels[p.absorption];
+  const basis = (p.absorption_basis || []).map(plain).join(', ');
   return `
-    <section class="clean-radar-card">
-      <div class="clean-radar-head">
-        <span class="clean-radar-title">운동 타이밍 메모</span>
-        <span class="tag ${p.absorption === 'fast' ? 'tag-fast' : (p.absorption === 'slow' ? 'tag-slow' : 'tag-muted')}">${label}</span>
-      </div>
-      <p>${body}</p>
-      <p class="absorb-note">흡수 속도는 등급·점수에 넣지 않습니다. 운동 후 추천에서 점수가 같을 때 순서를 정하는 데만 씁니다.</p>
+    <section class="sec">
+      <h3>흡수 속도: ${label || '모름'}</h3>
+      <p>${label ? `판정에 쓴 원재료는 ${escapeHtml(basis)}입니다.` : '원재료가 없거나 분류할 수 있는 단백질 원료가 없습니다. 상품 이름으로 짐작하지 않습니다.'} 흡수 속도는 등급과 점수에 넣지 않습니다.</p>
     </section>`;
 }
 
 function renderCleanBlock(p) {
   if (!p.clean_report) {
     return `
-      <section class="clean-radar-card clean-unknown">
-        <div class="clean-radar-head"><span class="clean-radar-title">원재료·첨가물 안심 분석</span></div>
-        <p>이 제품의 <strong>원재료명을 아직 확보하지 못했습니다.</strong> 성분을 추정해 보여주지 않습니다.</p>
-        <button class="btn" type="button" id="btn-clean-report">원재료 사진 제보하기</button>
+      <section class="sec">
+        <h3>원재료와 첨가물</h3>
+        <p>이 상품의 원재료명을 아직 구하지 못했습니다. 성분을 짐작해 보여 주지 않습니다.</p>
+        <button class="btn" type="button" id="btn-clean-report">원재료 알려 주기</button>
       </section>`;
   }
-
   const r = p.clean_report;
   const s = r.stats;
-  const scoreClass = p.clean_score >= 80 ? 'clean-score-high' : (p.clean_score >= 50 ? 'clean-score-medium' : 'clean-score-low');
   const td = r.teardowns || {};
-
-  const teardownHtml = [
-    ['sweetener', '당류 & 감미료'],
-    ['protein', '단백질 원료 품질'],
-    ['fat', '지방 & 유지 원료'],
-    ['additive', '요주의 식품첨가물']
+  const teardowns = [
+    ['sweetener', '당류와 감미료'], ['protein', '단백질 원료'], ['fat', '지방 원료'], ['additive', '식품첨가물']
   ].filter(([k]) => td[k]).map(([k, label]) => `
-    <div class="clean-teardown-item">
-      <div class="clean-teardown-header">
-        <span class="clean-teardown-cat">${escapeHtml(label)}</span>
-        <span class="clean-teardown-badge badge-status-${td[k].status}">${escapeHtml(td[k].badge)}</span>
-      </div>
-      <div class="clean-teardown-title">${escapeHtml(td[k].title)}</div>
-      <div class="clean-teardown-desc">${escapeHtml(td[k].desc)}</div>
-    </div>`).join('');
-
-  const tagsHtml = (r.tokens || []).map((t, idx) => `
-    <button type="button" class="clean-ingredient-tag tag-tier-${t.tier}" data-tag-idx="${idx}">${escapeHtml(t.name)}</button>`).join('');
-
-  const seg = (cls, pctVal, label, count) =>
-    `<div class="clean-seg ${cls}" style="width:${pctVal}%"><span class="sr-only">${label} ${count}개</span></div>`;
+    <div class="teardown"><b>${label}: ${escapeHtml(plain(td[k].title))}</b><p>${escapeHtml(plain(td[k].desc))}</p></div>`).join('');
+  const tokens = (r.tokens || []).map((t, i) =>
+    `<button type="button" class="t${t.tier}" data-token="${i}">${escapeHtml(plain(t.name))}</button>`).join('');
 
   return `
-    <section class="clean-radar-card">
-      <div class="clean-radar-head">
-        <span class="clean-radar-title">원재료·첨가물 안심 분석</span>
-        <span class="clean-radar-score-badge ${scoreClass}">안심 ${p.clean_score}점 · ${escapeHtml(r.tierLabel)}</span>
-      </div>
-      <div class="clean-bar-wrapper">
-        <div class="clean-bar">
-          ${seg('seg-good', s.goodPct, '안심', s.goodCount)}
-          ${seg('seg-neutral', s.neutralPct, '일반', s.neutralCount)}
-          ${seg('seg-caution', s.cautionPct, '주의', s.cautionCount)}
-          ${seg('seg-bad', s.badPct, '기피', s.badCount)}
-        </div>
-        <div class="clean-legend">
-          <span class="clean-legend-item"><span class="clean-dot dot-good"></span>안심 ${s.goodCount}</span>
-          <span class="clean-legend-item"><span class="clean-dot dot-neutral"></span>일반 ${s.neutralCount}</span>
-          <span class="clean-legend-item"><span class="clean-dot dot-caution"></span>주의 ${s.cautionCount}</span>
-          <span class="clean-legend-item"><span class="clean-dot dot-bad"></span>기피 ${s.badCount}</span>
-        </div>
-      </div>
-      <div class="clean-teardown-list">${teardownHtml}</div>
-      <details class="clean-tags-section">
-        <summary class="clean-tags-toggle-btn">전성분 원재료 ${(r.tokens || []).length}종</summary>
-        <div class="clean-tags-cloud">${tagsHtml}</div>
-        <div class="clean-tag-info-popup" id="clean-tag-info-popup" hidden>
-          <strong id="clean-tag-info-title"></strong><br>
-          <span id="clean-tag-info-desc"></span>
-        </div>
+    <section class="sec">
+      <h3>원재료와 첨가물</h3>
+      <div class="verdict">${escapeHtml(plain(r.tierLabel))}, 100점 만점에 ${p.clean_score}점</div>
+      <div class="stack" aria-hidden="true"><span class="good" style="width:${s.goodPct}%"></span><span class="neutral" style="width:${s.neutralPct}%"></span><span class="caution" style="width:${s.cautionPct}%"></span><span class="bad-part" style="width:${s.badPct}%"></span></div>
+      <p>안심 ${s.goodCount}개, 일반 ${s.neutralCount}개, 주의 ${s.cautionCount}개, 기피 ${s.badCount}개</p>
+      ${teardowns}
+      <details class="more">
+        <summary>원재료 ${(r.tokens || []).length}종 보기</summary>
+        <div class="ingredients">${tokens}</div>
+        <div class="pop" id="ingredient-pop" role="status" hidden></div>
       </details>
     </section>`;
 }
@@ -1092,163 +1081,181 @@ function renderCleanBlock(p) {
 function renderNutritionTable(p) {
   const snapshot = (state.meta && state.meta.rules_snapshot) || {};
   const std = snapshot.daily_standards || { protein_g: 55, sodium_mg: 2000, sugar_g: 100, sat_fat_g: 15 };
-  const pctOf = (v, base, status) => (status === 'unknown' || v == null) ? '' : ` (${Math.round((v / base) * 100)}%)`;
-  const row = (label, value, status, unit, pct = '') =>
-    `<div class="nutrition-row"><span>${label}</span><span>${fmtValue(value, status, ' ' + unit)}${pct}</span></div>`;
-
-  const servingText = p.serving_g_status === 'estimated'
-    ? `${p.serving_g}g(추정)` : (p.serving_g ? `${p.serving_g}g` : '—');
-
+  const row = (label, key, unit, base) => {
+    const v = p[key];
+    const status = p[`${key}_status`];
+    const pct = base && known(v, status) ? `, 하루의 ${Math.round((v / base) * 100)}%` : '';
+    return `<li><span>${label}</span><span>${valueText(v, status, unit)}${pct}</span></li>`;
+  };
   return `
-    <div class="nutrition-table">
-      <div class="nutrition-header">영양정보 (1회 제공량 ${servingText})</div>
-      <div class="nutrition-row thick"><span>열량</span><span>${fmtValue(p.kcal, p.kcal_status, ' kcal')}</span></div>
-      <div class="nutrition-row thick"><span>단백질</span><span>${fmtValue(p.protein_g, p.protein_g_status, ' g')}${pctOf(p.protein_g, std.protein_g, p.protein_g_status)}</span></div>
-      ${row('탄수화물', p.carb_g, p.carb_g_status, 'g')}
-      ${row('- 당류', p.sugar_g, p.sugar_g_status, 'g', pctOf(p.sugar_g, std.sugar_g, p.sugar_g_status))}
-      ${row('지방', p.fat_g, p.fat_g_status, 'g')}
-      ${row('- 포화지방', p.sat_fat_g, p.sat_fat_g_status, 'g', pctOf(p.sat_fat_g, std.sat_fat_g, p.sat_fat_g_status))}
-      ${row('- 트랜스지방', p.trans_fat_g, p.trans_fat_g_status, 'g')}
-      ${row('나트륨', p.sodium_mg, p.sodium_mg_status, 'mg', pctOf(p.sodium_mg, std.sodium_mg, p.sodium_mg_status))}
-      ${row('식이섬유', p.fiber_g, p.fiber_g_status, 'g')}
-      <div class="nutrition-note">「—」는 해당 값을 아직 확보하지 못했다는 뜻입니다. 0이 아닙니다.</div>
-    </div>`;
+    <section class="sec">
+      <h3>영양 성분</h3>
+      <ul>
+        ${row('열량', 'kcal', 'kcal')}
+        ${row('단백질', 'protein_g', 'g', std.protein_g)}
+        ${row('탄수화물', 'carb_g', 'g')}
+        ${row('당류', 'sugar_g', 'g', std.sugar_g)}
+        ${row('지방', 'fat_g', 'g')}
+        ${row('포화지방', 'sat_fat_g', 'g', std.sat_fat_g)}
+        ${row('트랜스지방', 'trans_fat_g', 'g')}
+        ${row('나트륨', 'sodium_mg', 'mg', std.sodium_mg)}
+        ${row('식이섬유', 'fiber_g', 'g')}
+      </ul>
+      <p>「모름」은 아직 값을 구하지 못했다는 뜻이며 0이 아닙니다.</p>
+    </section>`;
 }
 
-/** 지표 설명은 접어 둔다 — 매번 3문단이 이 제품의 근거를 아래로 밀어냈다. */
 function renderGuideBox() {
   return `
-    <details class="metric-guide-box">
-      <summary class="metric-guide-title">지표 3종은 무엇인가요? (PPR · CPD · NPI)</summary>
-      <div class="metric-guide-items">
-        <p><b>PPR</b> 단백질(g) ÷ (가격 ÷ 1,000). 1,000원당 단백질량으로, 8.0 이상이면 A등급입니다.</p>
-        <p><b>CPD</b> 단백질(g) ÷ (열량 ÷ 100). 100kcal당 단백질량으로, 12.0 이상이면 A등급입니다. 5.5는 식약처 '고단백' 표시의 열량 기준입니다.</p>
-        <p><b>NPI</b> 단백질 × 원료 품질 가중치 × (1 − 유해요소 감점) + 식이섬유 보너스. 25 이상이면 A등급입니다.</p>
-      </div>
-    </details>`;
+    <section class="sec"><details class="more">
+      <summary>계산 방법</summary>
+      <p>「1,000원에」는 1,000원어치에 든 단백질입니다. 8g 이상이면 A등급입니다.</p>
+      <p>「100kcal에」는 100kcal에 든 단백질입니다. 12g 이상이면 A등급입니다.</p>
+      <p>「품질 따진 단백질」은 원료 품질을 반영하고 나트륨, 당류, 포화지방, 튀김 조리만큼 줄인 뒤 식이섬유를 더한 값입니다. 25g 이상이면 A등급입니다.</p>
+    </details></section>`;
+}
+
+function renderSource(p) {
+  const url = safeUrl(p.source_url);
+  return `
+    <section class="sec">
+      <h3>확인한 날</h3>
+      <p>값과 영양 성분은 ${dateText(p.verified_at)}에 확인했습니다.${url ? '' : ' 출처는 포장지 촬영본입니다.'} 판정 기준 ${escapeHtml(String(p.rule_version || '').replace(/^v/, ''))}판.</p>
+      <p class="links">${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">출처 원본 보기</a>` : ''}</p>
+      <button class="btn" type="button" id="btn-open-report">오류 신고</button>
+    </section>`;
 }
 
 function bindDetailEvents(p) {
-  const toggleCompare = document.getElementById('btn-toggle-compare');
-  if (toggleCompare) toggleCompare.addEventListener('click', () => {
-    toggleCompareItem(p.menu_id);
-    openDetailModal(p);
-  });
-
-  const openReport = document.getElementById('btn-open-report');
-  if (openReport) openReport.addEventListener('click', () => openReportSheet(p));
-
-  ['btn-hold-report', 'btn-clean-report'].forEach(id => {
-    const b = document.getElementById(id);
+  ['btn-open-report', 'btn-hold-report', 'btn-clean-report'].forEach(id => {
+    const b = $(id);
     if (b) b.addEventListener('click', () => openReportSheet(p));
   });
 
-  const popup = document.getElementById('clean-tag-info-popup');
-  const popupTitle = document.getElementById('clean-tag-info-title');
-  const popupDesc = document.getElementById('clean-tag-info-desc');
   const tokens = (p.clean_report && p.clean_report.tokens) || [];
-
-  document.querySelectorAll('.clean-ingredient-tag').forEach(tag => {
-    tag.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const t = tokens[Number(tag.dataset.tagIdx)];
-      if (!t || !popup) return;
-      const dict = DICT_BY_NAME.get(t.name);
-      const tierLabel = { 1: '안심', 2: '일반', 3: '주의', 4: '기피' }[t.tier] || '일반';
-      popupTitle.textContent = `${tierLabel}: ${t.name}${dict ? ` (${dict.title})` : ''}`;
-      // 판정에는 근거를 함께 보여준다. 근거가 없으면 없다고 말한다 — 이 서비스의 기본 규칙이다.
-      const basis = dict && dict.basis
-        ? `근거: ${dict.basis}`
-        : '공적 기준으로 뒷받침되는 판정이 아닙니다(참고용 설명).';
-      popupDesc.textContent = `${dict ? dict.desc : '사전에 등록되지 않은 일반 원재료입니다.'}
+  $$('[data-token]').forEach(btn => btn.addEventListener('click', () => {
+    const t = tokens[Number(btn.dataset.token)];
+    const pop = $('ingredient-pop');
+    if (!t || !pop) return;
+    const dict = DICT_BY_NAME.get(t.name);
+    // 판정에는 근거를 함께 보여준다. 근거가 없으면 없다고 말한다 — 이 서비스의 기본 규칙이다.
+    const basis = dict && dict.basis ? `근거: ${plain(dict.basis)}` : '공적 기준으로 뒷받침되는 판정이 아닙니다(참고용 설명).';
+    pop.textContent = `${TIER_NAMES[t.tier] || '일반'}: ${plain(t.name)}${dict ? ` (${plain(dict.title)})` : ''}
+${dict ? plain(dict.desc) : '사전에 없는 일반 원재료입니다.'}
 ${basis}`;
-      popup.hidden = false;
-    });
-  });
+    pop.hidden = false;
+  }));
 }
 
-/* ───────────────────────── 비교함 ───────────────────────── */
+/* ───────────────────────── 담기와 비교 ───────────────────────── */
 
 function toggleCompareItem(menuId) {
   const idx = state.compareList.indexOf(menuId);
   if (idx >= 0) state.compareList.splice(idx, 1);
-  else {
-    if (state.compareList.length >= 3) {
-      alert('비교함에는 최대 3개까지 담을 수 있습니다.');
-      return;
-    }
-    state.compareList.push(menuId);
-  }
+  else if (state.compareList.length >= 3) {
+    updateDetailTray('3개까지만 담습니다. 하나를 빼고 담아 주세요.');
+    return;
+  } else state.compareList.push(menuId);
   updateCompareDock();
+  updateDetailTray();
+}
+
+/** 담은 것의 단백질과 값 합. 모르는 값은 더하지 않고 말한다. */
+function trayTotals() {
+  const items = state.compareList.map(id => findFull(id) || state.indexMap.get(id)).filter(Boolean);
+  const unknownP = items.some(p => !known(p.protein_g, p.protein_g_status));
+  const protein = Math.round(items.reduce((s, p) => s + (known(p.protein_g, p.protein_g_status) ? p.protein_g : 0), 0) * 10) / 10;
+  const price = items.reduce((s, p) => s + (p.price_krw || 0), 0);
+  const estimated = items.some(p => p.price_krw_status === 'estimated');
+  return {
+    protein: items.length ? `단백질 ${protein}g${unknownP ? ' (모르는 값 제외)' : ''}` : '담은 상품 없음',
+    count: items.length ? `${items.length}개, ${num(price)}원${estimated ? ' (추정 포함)' : ''}` : '3개까지 담아 비교합니다.'
+  };
 }
 
 function updateCompareDock() {
-  const count = state.compareList.length;
-  el.compareDockCount.textContent = `(${count}/3)`;
-  el.compareDock.classList.toggle('visible', count > 0);
+  const n = state.compareList.length;
+  const t = trayTotals();
+  $('compare-dock').hidden = !n;
+  document.body.classList.toggle('has-tray', n > 0);
+  $('compare-dock-protein').textContent = t.protein;
+  $('compare-dock-count').textContent = t.count;
+}
+
+function updateDetailTray(message) {
+  const p = state.activeProduct;
+  $('detail-tray').hidden = !p;
+  if (!p) return;
+  const t = trayTotals();
+  $('detail-tray-protein').textContent = t.protein;
+  $('detail-tray-count').textContent = message || t.count;
+  const on = state.compareList.includes(p.menu_id);
+  $('btn-toggle-compare').textContent = on ? '빼기' : '담기';
+  $('btn-toggle-compare').setAttribute('aria-pressed', String(on));
 }
 
 async function openCompareModal() {
   await ensureFullData();
-  const items = state.compareList.map(findFull).filter(Boolean);
-  if (items.length === 0) return;
+  const items = state.compareList.map(id => findFull(id) || state.indexMap.get(id)).filter(Boolean);
+  if (!items.length) return;
 
-  const row = (label, cells) => `<tr><td>${label}</td>${cells}</tr>`;
-  el.sheetCompareContent.innerHTML = `
-    <h3 class="compare-title">메뉴 영양·가성비 비교</h3>
-    <p class="compare-sub">좌우로 스크롤해 최대 3개를 비교하세요.</p>
-    <div class="compare-table-wrap">
-      <table class="compare-table">
-        <thead><tr><th scope="col">구분</th>
-          ${items.map(m => `<th scope="col"><div class="compare-brand">${escapeHtml(m.brand)}</div><div class="compare-name">${escapeHtml(m.name)}</div></th>`).join('')}
-        </tr></thead>
-        <tbody>
-          ${row('종합 등급', items.map(m => `<td>${m.grade_eligible === false ? '<span class="tag tag-hold">보류</span>' : `<span class="grade-stamp grade-${m.grade} compare-stamp">${m.grade}</span>`}</td>`).join(''))}
-          ${row('가격', items.map(m => `<td><strong>${Number(m.price_krw).toLocaleString()}원</strong>${m.price_krw_status === 'estimated' ? ' (추정)' : ''}</td>`).join(''))}
-          ${row('PPR (가성비)', items.map(m => `<td class="compare-strong">${m.ppr}</td>`).join(''))}
-          ${row('CPD (칼로리 대비)', items.map(m => `<td>${m.cpd}</td>`).join(''))}
-          ${row('NPI (실질 단백질)', items.map(m => `<td>${m.npi}</td>`).join(''))}
-          ${row('단백질', items.map(m => `<td><strong>${fmtValue(m.protein_g, m.protein_g_status, 'g')}</strong></td>`).join(''))}
-          ${row('열량', items.map(m => `<td>${fmtValue(m.kcal, m.kcal_status, 'kcal')}</td>`).join(''))}
-          ${row('나트륨', items.map(m => `<td>${fmtValue(m.sodium_mg, m.sodium_mg_status, 'mg')}</td>`).join(''))}
-          ${row('확인일', items.map(m => `<td>${escapeHtml(m.verified_at)}</td>`).join(''))}
-          ${row('출처', items.map(m => `<td>${safeUrl(m.source_url) ? `<a href="${escapeHtml(safeUrl(m.source_url))}" target="_blank" rel="noopener noreferrer">원본</a>` : escapeHtml(m.source_type)}</td>`).join(''))}
-        </tbody>
-      </table>
-    </div>
-    <div class="compare-actions"><button class="btn" type="button" id="btn-clear-compare">비교함 비우기</button></div>
-  `;
+  const row = (label, cell) => `<tr><th scope="row">${label}</th>${items.map(m => `<td>${cell(m)}</td>`).join('')}</tr>`;
+  const box = $('sheet-compare-content');
+  box.innerHTML = `
+    <table class="compare-table">
+      <thead><tr><th scope="col">항목</th>
+        ${items.map(m => `<th scope="col"><button type="button" data-open="${escapeHtml(m.menu_id)}">${categoryArt(m.category)}<small>${escapeHtml(m.brand)}</small>${escapeHtml(m.name)}</button></th>`).join('')}
+      </tr></thead>
+      <tbody>
+        ${row('등급', m => (m.grade_eligible === false ? '등급 보류' : `${m.grade}등급`))}
+        ${row('값', m => `<b>${priceText(m)}</b>`)}
+        ${row('단백질', m => `<b>${valueText(m.protein_g, m.protein_g_status, 'g')}</b>`)}
+        ${row('1,000원에', m => (m.price_krw_status === 'unknown' || m.ppr == null ? '모름' : `${m.ppr}g`))}
+        ${row('100kcal에', m => (m.cpd == null ? '모름' : cpdText(m).replace('100kcal에 ', '')))}
+        ${row('품질 따진 단백질', m => (m.npi == null ? '모름' : `${m.npi}g`))}
+        ${row('열량', m => valueText(m.kcal, m.kcal_status, 'kcal'))}
+        ${row('나트륨', m => valueText(m.sodium_mg, m.sodium_mg_status, 'mg'))}
+        ${row('확인한 날', m => dateText(m.verified_at))}
+        ${row('출처', m => (safeUrl(m.source_url) ? `<a href="${escapeHtml(safeUrl(m.source_url))}" target="_blank" rel="noopener noreferrer">원본</a>` : '촬영본'))}
+      </tbody>
+    </table>
+    <button class="btn btn-wide" type="button" id="btn-clear-compare">모두 빼기</button>`;
 
-  document.getElementById('btn-clear-compare').addEventListener('click', () => {
+  box.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+    $('sheet-compare').close();
+    openDetailModal(state.indexMap.get(b.dataset.open) || { menu_id: b.dataset.open });
+  }));
+  $('btn-clear-compare').addEventListener('click', () => {
     state.compareList = [];
     updateCompareDock();
-    el.sheetCompare.close();
+    $('sheet-compare').close();
   });
 
-  el.sheetCompare.showModal();
+  $('sheet-compare').showModal();
 }
 
 /* ───────────────────────── 스캔 ───────────────────────── */
 
 function openScannerModal() {
-  el.sheetScanner.showModal();
-  if (!scannerInstance) {
+  $('sheet-scanner').showModal();
+  const status = $('scanner-status');
+  if (!scannerInstance || !scannerInstance.videoElement) {
     scannerInstance = new BarcodeScanner({
-      videoElement: el.scannerVideo,
+      videoElement: $('scanner-video'),
       onDetected: handleBarcodeScanned,
-      onStatus: (msg) => announce(el.scannerStatus, msg),
+      onStatus: (msg) => announce(status, msg),
       onError: (err) => {
         console.warn('카메라 스캔 오류:', err);
-        announce(el.scannerStatus, '카메라를 쓸 수 없습니다. 제품명으로 검색하거나 사진을 제보해 주세요.');
+        announce(status, '카메라를 쓸 수 없습니다. 아래에서 사진을 올리거나 상품 이름으로 찾아 주세요.');
       }
     });
   }
-  scannerInstance.startCamera(el.scannerVideo);
+  scannerInstance.startCamera($('scanner-video'));
 }
 
 function closeScannerModal() {
   if (scannerInstance) scannerInstance.stopCamera();
-  el.sheetScanner.close();
+  $('sheet-scanner').close();
 }
 
 async function handleBarcodeScanned(barcode) {
@@ -1266,36 +1273,34 @@ async function handleBarcodeScanned(barcode) {
 /* ───────────────────────── 제보·신고 ───────────────────────── */
 
 function openReportSheet(p, queryText = '', barcode = '') {
-  if (el.sheetDetail.open) el.sheetDetail.close();
+  if ($('sheet-detail').open) $('sheet-detail').close();
   const label = p
     ? `대상 상품: ${p.name} (${p.brand})`
-    : (barcode ? `미등록 바코드 ${barcode}` : (queryText ? `검색어 "${queryText}"` : '미등록 상품 제보'));
-  el.reportTargetName.textContent = label;
-  el.sheetReport.dataset.menuId = p ? p.menu_id : '';
-  el.sheetReport.dataset.barcode = barcode || '';
-  if (el.reportFormStatus) {
-    el.reportFormStatus.textContent = API_BASE ? '' : '접수 창구를 준비 중입니다. 지금은 제출해도 저장되지 않습니다.';
-  }
-  if (el.btnSubmitReport) el.btnSubmitReport.disabled = !API_BASE;
-  el.sheetReport.showModal();
+    : (barcode ? `등록하지 않은 바코드 ${barcode}` : (queryText ? `검색어 「${queryText}」` : '등록하지 않은 상품'));
+  $('report-target-name').textContent = label;
+  $('sheet-report').dataset.menuId = p ? p.menu_id : '';
+  $('sheet-report').dataset.barcode = barcode || '';
+  $('report-form-status').textContent = API_BASE ? '' : '접수 창구를 준비 중입니다. 지금은 제출할 수 없습니다.';
+  $('btn-submit-report').disabled = !API_BASE;
+  $('sheet-report').showModal();
 }
 
 async function submitReport() {
+  const status = $('report-form-status');
   if (!API_BASE) {
-    announce(el.reportFormStatus, '접수 창구를 준비 중입니다. 연결되면 이 화면에서 바로 접수됩니다.');
+    announce(status, '접수 창구를 준비 중입니다. 연결되면 이 화면에서 바로 접수합니다.');
     return;
   }
-  const reasonEl = document.getElementById('report-reason');
-  const detailEl = document.getElementById('report-detail');
+  const sheet = $('sheet-report');
   const payload = {
-    menu_id: el.sheetReport.dataset.menuId || null,
-    barcode: el.sheetReport.dataset.barcode || null,
-    reason: reasonEl ? reasonEl.value : 'other',
-    detail: detailEl ? detailEl.value : ''
+    menu_id: sheet.dataset.menuId || null,
+    barcode: sheet.dataset.barcode || null,
+    reason: $('report-reason').value,
+    detail: $('report-detail').value
   };
 
-  el.btnSubmitReport.disabled = true;
-  announce(el.reportFormStatus, '보내는 중…');
+  $('btn-submit-report').disabled = true;
+  announce(status, '보내는 중입니다.');
   try {
     const res = await fetch(`${API_BASE}/api/report`, {
       method: 'POST',
@@ -1303,13 +1308,13 @@ async function submitReport() {
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error(`상태 ${res.status}`);
-    announce(el.reportFormStatus, '접수됐습니다. 공식 영양성분표를 재확인해 반영하겠습니다.');
-    setTimeout(() => el.sheetReport.close(), 1200);
+    announce(status, '접수했습니다. 공식 영양성분표를 다시 확인해 반영합니다.');
+    setTimeout(() => sheet.close(), 1200);
   } catch (err) {
     console.warn('제보 전송 실패:', err);
-    announce(el.reportFormStatus, '지금은 접수되지 않았습니다. 잠시 후 다시 시도해 주세요.');
+    announce(status, '지금은 접수하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
   } finally {
-    el.btnSubmitReport.disabled = false;
+    $('btn-submit-report').disabled = false;
   }
 }
 
