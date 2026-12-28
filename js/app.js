@@ -80,6 +80,18 @@ const state = {
 
 let scannerInstance = null;
 
+const NUMBER_FIELDS = {
+  'input-age': { key: 'age', min: 15, max: 80, say: '나이는 15에서 80 사이의 숫자로 적어 주세요.' },
+  'input-height': { key: 'height_cm', min: 100, max: 230, say: '키는 100에서 230 사이의 cm 숫자로 적어 주세요.' },
+  'input-weight': { key: 'weight_kg', min: 30, max: 250, say: '체중은 30에서 250 사이의 kg 숫자로 적어 주세요.' }
+};
+const isValidNumber = (v, { min, max }) => v !== '' && Number.isFinite(Number(v)) && Number(v) >= min && Number(v) <= max;
+
+function showFieldError(id, text) {
+  $(`${id}-err`).textContent = text;
+  $(id).setAttribute('aria-invalid', String(!!text));
+}
+
 const $ = id => document.getElementById(id);
 const $$ = sel => document.querySelectorAll(sel);
 
@@ -87,6 +99,8 @@ const $$ = sel => document.querySelectorAll(sel);
 
 async function init() {
   loadStoredProfile();
+  // 새로 고침 뒤에 창 자리의 기록이 남아 있으면 한 칸 되돌린다.
+  if (history.state && history.state.sheet) history.back();
   setupEventListeners();
   syncProfileForm();
   await start();
@@ -108,7 +122,13 @@ async function start() {
 function loadStoredProfile() {
   try {
     const saved = localStorage.getItem('pr_user_profile');
-    if (saved) state.userProfile = { ...state.userProfile, ...JSON.parse(saved) };
+    if (saved) {
+      const merged = { ...state.userProfile, ...JSON.parse(saved) };
+      for (const [id, rule] of Object.entries(NUMBER_FIELDS)) {
+        if (!isValidNumber(merged[rule.key], rule)) merged[rule.key] = state.userProfile[rule.key];
+      }
+      state.userProfile = merged;
+    }
   } catch (e) {
     console.warn('LocalStorage load error:', e);
   }
@@ -203,6 +223,16 @@ function showLoadError(reason) {
 
 function setupEventListeners() {
   $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  // 주소는 바꾸지 않고 초점만 목록으로 옮긴다.
+  $('skip-list').addEventListener('click', (e) => {
+    e.preventDefault();
+    const id = state.activeTab === 'ranking' ? 'ranking-list-container'
+      : state.activeTab === 'calc' ? 'calc-result-container'
+        : state.query ? 'search-results' : 'home-list';
+    const target = $(id);
+    target.setAttribute('tabindex', '-1');
+    target.focus();
+  });
   $('nav-brand').addEventListener('click', (e) => { e.preventDefault(); switchTab('home'); });
 
   let debounceTimer;
@@ -216,7 +246,6 @@ function setupEventListeners() {
 
   $('home-scan-btn').addEventListener('click', openScannerModal);
   $('btn-close-scanner').addEventListener('click', closeScannerModal);
-  $('sheet-scanner').addEventListener('cancel', () => scannerInstance && scannerInstance.stopCamera());
   $('btn-test-barcode').addEventListener('click', () => {
     const code = $('select-demo-barcode').value;
     if (code) handleBarcodeScanned(code);
@@ -272,7 +301,6 @@ function setupEventListeners() {
   $('ranking-more').addEventListener('click', () => renderRankingChunk());
 
   $$('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
-    setActiveInGroup('[data-preset]', btn);
     const preset = PRESETS[btn.dataset.preset];
     if (!preset) return;
     state.userProfile = { ...state.userProfile, ...preset };
@@ -319,11 +347,9 @@ function setupEventListeners() {
     if (e.target !== dlg) return;
     const rect = dlg.getBoundingClientRect();
     const inside = rect.top <= e.clientY && e.clientY <= rect.bottom && rect.left <= e.clientX && e.clientX <= rect.right;
-    if (!inside) {
-      if (dlg.id === 'sheet-scanner' && scannerInstance) scannerInstance.stopCamera();
-      dlg.close();
-    }
+    if (!inside) dlg.close();
   }));
+  setupSheetHistory();
 
   // 카메라를 못 쓰는 상황(권한 거부·미지원)의 대체 경로 — 갤러리 사진에서 바코드를 읽는다.
   $('input-barcode-photo').addEventListener('change', async (e) => {
@@ -338,7 +364,7 @@ function setupEventListeners() {
     else announce(status, '사진에서 바코드를 찾지 못했습니다. 상품 이름으로 찾아 주세요.');
   });
 
-  $('btn-open-policy').addEventListener('click', () => $('sheet-policy').showModal());
+  $('btn-open-policy').addEventListener('click', () => openSheet('sheet-policy'));
   $('btn-open-compare').addEventListener('click', openCompareModal);
   $('btn-submit-report').addEventListener('click', submitReport);
 }
@@ -367,6 +393,53 @@ function switchTab(tabId) {
   if (tabId === 'calc') renderCalcTab();
 }
 
+/* ───────────────────────── 창과 뒤로 가기 ───────────────────────── */
+
+// 창이 열려 있는 동안 방문 기록에 한 칸을 둔다. 뒤로 가기는 맨 위 창만 닫는다.
+const openSheets = [];
+let goingBack = false; // 우리가 부른 history.back 의 결과를 기다리는 중
+
+const hasSheetEntry = () => !!(history.state && history.state.sheet);
+
+function openSheet(id) {
+  const dlg = $(id);
+  if (!dlg.open) dlg.showModal();
+  if (!openSheets.includes(dlg)) openSheets.push(dlg);
+  if (!goingBack && !hasSheetEntry()) history.pushState({ sheet: true }, '');
+}
+
+function forgetSheet(dlg) {
+  const at = openSheets.indexOf(dlg);
+  if (at >= 0) openSheets.splice(at, 1);
+}
+
+function setupSheetHistory() {
+  $$('dialog').forEach(dlg => dlg.addEventListener('close', () => {
+    if (dlg.open) return; // 닫았다가 바로 다시 연 경우
+    forgetSheet(dlg);
+    if (dlg.id === 'sheet-scanner' && scannerInstance) scannerInstance.stopCamera();
+    if (!openSheets.length && !goingBack && hasSheetEntry()) {
+      goingBack = true;
+      history.back();
+    }
+  }));
+  window.addEventListener('popstate', () => {
+    if (goingBack) {
+      goingBack = false;
+      if (openSheets.length && !hasSheetEntry()) history.pushState({ sheet: true }, '');
+      return;
+    }
+    if (hasSheetEntry()) {
+      // 앞으로 가기: 닫은 창은 다시 열지 않고 빈 칸을 되돌린다.
+      if (!openSheets.length) { goingBack = true; history.back(); }
+      return;
+    }
+    const top = openSheets.pop();
+    if (top) top.close();
+    if (openSheets.length) history.pushState({ sheet: true }, '');
+  });
+}
+
 /* ───────────────────────── 프로필 폼 ───────────────────────── */
 
 function syncProfileForm() {
@@ -379,14 +452,28 @@ function syncProfileForm() {
   set('input-goal', state.userProfile.goal);
   set('input-meal', state.userProfile.meal);
   set('input-budget', state.userProfile.budget_krw);
+  Object.keys(NUMBER_FIELDS).forEach(id => showFieldError(id, ''));
+}
+
+/** 저장된 몸 정보가 예시와 똑같을 때만 그 예시가 눌린 것으로 보인다. */
+function syncPresets() {
+  const keys = ['gender', 'age', 'height_cm', 'weight_kg', 'activity_level', 'goal', 'meal', 'budget_krw'];
+  $$('[data-preset]').forEach(b => {
+    const on = keys.every(k => PRESETS[b.dataset.preset][k] === state.userProfile[k]);
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
 }
 
 function readProfileForm() {
   const get = id => $(id).value;
   state.userProfile.gender = get('input-gender');
-  state.userProfile.age = Number(get('input-age'));
-  state.userProfile.height_cm = Number(get('input-height'));
-  state.userProfile.weight_kg = Number(get('input-weight'));
+  // 빈 칸이나 범위를 벗어난 값은 받지 않고 마지막으로 맞던 값을 그대로 쓴다.
+  for (const [id, rule] of Object.entries(NUMBER_FIELDS)) {
+    const ok = isValidNumber(get(id), rule);
+    if (ok) state.userProfile[rule.key] = Number(get(id));
+    showFieldError(id, ok ? '' : rule.say);
+  }
   state.userProfile.activity_level = get('input-activity');
   state.userProfile.goal = get('input-goal');
   state.userProfile.meal = get('input-meal');
@@ -415,6 +502,23 @@ function staleState(p) {
   return 'fresh';
 }
 
+/** 확인한 지 기준 날수(룰의 stale_days)가 지났는가. */
+const isOld = p => ['stale', 'excluded'].includes(staleState(p));
+
+// 「석 달」은 확인일에서 지난 실제 날수(룰의 stale_days, 90일)로 센다.
+/** 목록 전부가 오래됐으면 한 줄로 밝히고, 일부면 그 줄에만 표지를 붙인다. */
+function oldNote(items) {
+  return items.length && items.every(isOld)
+    ? '이 목록의 상품은 모두 확인한 지 석 달이 넘어 지금 값과 다를 수 있습니다.' : '';
+}
+const markOld = (p, items) => isOld(p) && !items.every(isOld);
+
+function setOldNote(id, items) {
+  const text = oldNote(items);
+  $(id).textContent = text;
+  $(id).hidden = !text;
+}
+
 /** 링크·사진 주소는 http(s) 만 쓴다. */
 export function safeUrl(u) {
   return /^https?:\/\//i.test(u || '') ? String(u) : '';
@@ -427,7 +531,7 @@ function announce(node, text) {
 /* ───────────────────────── 홈 ───────────────────────── */
 
 function renderAll() {
-  $('data-freshness').textContent = `값과 영양 성분을 확인한 날은 ${verifiedRange(state.index)}입니다.`;
+  $('data-freshness').textContent = `상품 ${num(state.index.length)}개, ${verifiedRange(state.index)} 확인`;
   renderHome();
   renderWashing();
   syncModeUi();
@@ -479,12 +583,13 @@ function drawPlot() {
   const host = $('plot');
   if (!state.index.length || !host.clientWidth) return;
   const list = homeList();
+  const listed = new Set(list.map(p => p.menu_id));
   const top = list.slice().sort((a, b) => b.protein_g - a.protein_g)[0] || null;
   const selected = state.picked ? state.indexMap.get(state.picked) : null;
   state.points = renderPlot(host, {
     items: state.index,
     budget: state.budget,
-    isLit: p => inMode(p, state.homeMode) && p.price_krw <= state.budget && meetsBasis(p),
+    isLit: p => listed.has(p.menu_id), // 진한 점 = 목록에 나오는 상품
     top,
     selected
   });
@@ -557,7 +662,7 @@ function renderPicked() {
   box.innerHTML = '';
   const p = state.picked && state.indexMap.get(state.picked);
   if (!p) return;
-  box.appendChild(createRow(p, 'ppr'));
+  box.appendChild(createRow(p, 'ppr', markOld(p, homeList())));
   if (state.samePlace > 1) {
     const note = document.createElement('p');
     note.className = 'same';
@@ -570,6 +675,7 @@ function renderHomeList() {
   const list = homeList();
   $('home-count').textContent = `${num(state.budget)}원까지 ${num(list.length)}개`;
   const host = $('home-list');
+  setOldNote('home-old', list);
   const under = withinBudget().filter(p => !(p.cpd >= HIGH_PROTEIN_CPD)).length;
   $('home-basis').hidden = !under;
   $('home-basis-text').textContent = state.homeAll
@@ -622,7 +728,8 @@ function renderSearch() {
       </div>`;
     $('btn-empty-report').addEventListener('click', () => openReportSheet(null, q));
   } else {
-    box.innerHTML = `<div class="list-head"><p>검색 결과 ${results.length}개</p></div><div class="rows"></div>`;
+    const note = oldNote(results);
+    box.innerHTML = `<div class="list-head"><p>검색 결과 ${results.length}개</p></div>${note ? `<p class="old-note">${note}</p>` : ''}<div class="rows"></div>`;
     fillRows(box.querySelector('.rows'), results, 'ppr');
   }
   announce($('search-status'), `검색 결과 ${results.length}개`);
@@ -661,7 +768,8 @@ function renderRankingList() {
     list = list.filter(p => p.grade_eligible === false);
   } else {
     list = list.filter(p => p.grade_eligible !== false);
-    if (state.rankingFilter === 'clean') list = list.filter(p => p.clean_tier === 'clean');
+    if (state.rankingFilter === 'ab') list = list.filter(p => p.grade === 'A' || p.grade === 'B');
+    else if (state.rankingFilter === 'clean') list = list.filter(p => p.clean_tier === 'clean');
     else if (state.rankingFilter === 'verified') list = list.filter(p => p.pw_tier === 'verified');
     else if (state.rankingFilter === 'under5k') list = list.filter(p => p.price_krw <= 5000);
     else if (state.rankingFilter === 'alt_sweetener') list = list.filter(p => p.sweetener_group === 'alternative');
@@ -685,6 +793,7 @@ function renderRankingList() {
   state.rankingList = list;
   state.rankingRendered = 0;
   $('ranking-list-container').innerHTML = '';
+  setOldNote('ranking-old', list);
   renderRankingChunk();
   announce($('ranking-count'), `${mode.label} ${num(list.length)}개`);
 }
@@ -697,7 +806,7 @@ function renderRankingChunk() {
     host.innerHTML = '<div class="state"><b>조건에 맞는 상품이 없습니다</b><p>거르기나 범위를 바꿔 보세요.</p></div>';
   }
   const frag = document.createDocumentFragment();
-  for (const p of slice) frag.appendChild(createRow(p, state.rankingSort));
+  for (const p of slice) frag.appendChild(createRow(p, state.rankingSort, markOld(p, state.rankingList)));
   host.appendChild(frag);
   state.rankingRendered += slice.length;
 
@@ -711,7 +820,7 @@ function renderRankingChunk() {
 const ABSORPTION_MARK = { fast: '빠른 흡수', slow: '느린 흡수', unknown: '흡수 속도 모름' };
 
 /** 거의 모든 상품에 붙는 표지(원재료 없음, 오래된 확인일)는 줄에 넣지 않고 상세에서 말한다. */
-function marksFor(p) {
+function marksFor(p, old) {
   const marks = [];
   if (p.grade_eligible === false) marks.push(['open', '등급 보류']);
   else marks.push(['', `${p.grade}등급`]);
@@ -726,6 +835,7 @@ function marksFor(p) {
       (state.rankingFilter === 'fast_absorb' && state.activeTab === 'ranking')) && ABSORPTION_MARK[p.absorption]) {
     marks.push(['', ABSORPTION_MARK[p.absorption]]);
   }
+  if (old) marks.push(['open', '확인한 지 석 달 넘음']);
   return marks.map(([cls, text]) => `<span class="mark ${cls}">${text}</span>`).join(' ');
 }
 
@@ -740,7 +850,7 @@ function metricHtml(p, metric) {
 }
 
 /** 줄은 버튼이다 — div + click 은 키보드·스크린리더에서 존재하지 않는 것과 같다. */
-function createRow(p, metric = 'ppr') {
+function createRow(p, metric = 'ppr', old = false) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className = 'row';
@@ -749,7 +859,7 @@ function createRow(p, metric = 'ppr') {
     ${categoryArt(p.category)}
     <span><b>${escapeHtml(p.name)}</b>
       <small>${escapeHtml(p.brand)}, ${priceText(p)}</small>
-      <span class="marks">${marksFor(p)}</span></span>
+      <span class="marks">${marksFor(p, old)}</span></span>
     <span class="pr"><em><span class="sr-only">단백질 </span>${valueText(p.protein_g, p.protein_g_status, 'g')}</em><small>${metricHtml(p, metric)}</small></span>`;
   row.addEventListener('click', () => openDetailModal(p));
   return row;
@@ -758,7 +868,7 @@ function createRow(p, metric = 'ppr') {
 function fillRows(container, items, metric) {
   container.innerHTML = '';
   const frag = document.createDocumentFragment();
-  items.forEach(p => frag.appendChild(createRow(p, metric)));
+  items.forEach(p => frag.appendChild(createRow(p, metric, markOld(p, items))));
   container.appendChild(frag);
 }
 
@@ -768,6 +878,7 @@ const MEAL_NAMES = { breakfast: '아침', lunch: '점심', dinner: '저녁', sna
 const GOAL_NAMES = { diet: '감량', lean_mass: '린매스업', bulk_up: '벌크업' };
 
 function renderCalcTab() {
+  syncPresets();
   const timing = state.timing;
   const daily = computeDailyTargets({ ...state.userProfile, timing });
   const meal = applyTimingTarget(
@@ -870,10 +981,12 @@ function renderSingleRecommendations(items) {
     box.innerHTML = '<div class="state"><b>조건에 맞는 단품이 없습니다</b><p>예산을 올려 보세요.</p></div>';
     return;
   }
+  const products = items.map(x => x.product);
+  if (oldNote(products)) box.insertAdjacentHTML('beforeend', `<p class="old-note">${oldNote(products)}</p>`);
   const host = document.createElement('div');
   host.className = 'rows';
   items.forEach(({ product, fitScore, reason }) => {
-    const row = createRow(product, 'ppr');
+    const row = createRow(product, 'ppr', markOld(product, products));
     const why = document.createElement('span');
     why.className = 'extra';
     why.innerHTML = `<strong>적합도 ${fitScore}점.</strong> ${escapeHtml(plain(reason))}`;
@@ -902,6 +1015,9 @@ function renderComboRecommendations(combos, meal) {
     box.appendChild(note);
   }
 
+  const picked = combos.flatMap(c => c.items);
+  if (oldNote(picked)) box.insertAdjacentHTML('beforeend', `<p class="old-note">${oldNote(picked)}</p>`);
+
   combos.forEach((c, idx) => {
     const card = document.createElement('article');
     card.className = 'combo';
@@ -916,7 +1032,7 @@ function renderComboRecommendations(combos, meal) {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
-      b.innerHTML = `<span>${escapeHtml(m.name)}</span><span>${priceText(m)}</span>`;
+      b.innerHTML = `<span>${escapeHtml(m.name)}${markOld(m, picked) ? ` <small>확인한 지 석 달 넘음</small>` : ''}</span><span>${priceText(m)}</span>`;
       b.addEventListener('click', () => openDetailModal(m));
       li.appendChild(b);
       list.appendChild(li);
@@ -930,7 +1046,7 @@ function renderComboRecommendations(combos, meal) {
 async function openDetailModal(pLight) {
   const dlg = $('sheet-detail');
   const body = $('sheet-detail-content');
-  if (!dlg.open) dlg.showModal();
+  openSheet('sheet-detail');
   state.activeProduct = null;
   $('detail-tray').hidden = true;
   body.innerHTML = '<p class="state">상품 정보를 불러오는 중입니다.</p>';
@@ -1154,7 +1270,7 @@ function renderSource(p) {
   return `
     <section class="sec">
       <h3>확인한 날</h3>
-      <p>값과 영양 성분은 ${dateText(p.verified_at)}에 확인했습니다.${url ? '' : ' 출처는 포장지 촬영본입니다.'} 판정 기준 ${escapeHtml(String(p.rule_version || '').replace(/^v/, ''))}판.</p>
+      <p>값과 영양 성분은 ${dateText(p.verified_at, true)}에 확인했습니다.${isOld(p) ? ` 확인한 지 석 달이 넘어 지금 값과 다를 수 있습니다.` : ''}${url ? '' : ' 출처는 포장지 촬영본입니다.'} 판정 기준 ${escapeHtml(String(p.rule_version || '').replace(/^v/, ''))}판.</p>
       <p class="links">${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">출처 원본 보기</a>` : ''}</p>
       <button class="btn" type="button" id="btn-open-report">오류 신고</button>
     </section>`;
@@ -1229,13 +1345,15 @@ function updateDetailTray(message) {
 }
 
 async function openCompareModal() {
-  await ensureFullData();
+  const full = await ensureFullData();
+  const missing = !full.length;
   const items = state.compareList.map(id => findFull(id) || state.indexMap.get(id)).filter(Boolean);
   if (!items.length) return;
 
   const row = (label, cell) => `<tr><th scope="row">${label}</th>${items.map(m => `<td>${cell(m)}</td>`).join('')}</tr>`;
   const box = $('sheet-compare-content');
   box.innerHTML = `
+    ${missing ? '<div class="state"><b>상세 정보를 받지 못했습니다</b><p>나트륨과 출처를 읽지 못했습니다.</p><button type="button" class="btn" data-retry>다시 시도</button></div>' : ''}
     <table class="compare-table">
       <thead><tr><th scope="col">항목</th>
         ${items.map(m => `<th scope="col"><button type="button" data-open="${escapeHtml(m.menu_id)}">${categoryArt(m.category)}<small>${escapeHtml(m.brand)}</small>${escapeHtml(m.name)}</button></th>`).join('')}
@@ -1248,13 +1366,14 @@ async function openCompareModal() {
         ${row('100kcal에', m => (m.cpd == null ? '모름' : cpdText(m).replace('100kcal에 ', '')))}
         ${row('품질 따진 단백질', m => (m.npi == null ? '모름' : `${m.npi}g`))}
         ${row('열량', m => valueText(m.kcal, m.kcal_status, 'kcal'))}
-        ${row('나트륨', m => valueText(m.sodium_mg, m.sodium_mg_status, 'mg'))}
-        ${row('확인한 날', m => dateText(m.verified_at))}
-        ${row('출처', m => (safeUrl(m.source_url) ? `<a href="${escapeHtml(safeUrl(m.source_url))}" target="_blank" rel="noopener noreferrer">원본</a>` : '촬영본'))}
+        ${row('나트륨', m => (missing ? '못 받음' : valueText(m.sodium_mg, m.sodium_mg_status, 'mg')))}
+        ${row('확인한 날', m => dateText(m.verified_at, true))}
+        ${row('출처', m => (missing ? '못 받음' : safeUrl(m.source_url) ? `<a href="${escapeHtml(safeUrl(m.source_url))}" target="_blank" rel="noopener noreferrer">원본</a>` : '촬영본'))}
       </tbody>
     </table>
     <button class="btn btn-wide" type="button" id="btn-clear-compare">모두 빼기</button>`;
 
+  if (missing) box.querySelector('[data-retry]').addEventListener('click', openCompareModal);
   box.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
     $('sheet-compare').close();
     openDetailModal(state.indexMap.get(b.dataset.open) || { menu_id: b.dataset.open });
@@ -1265,13 +1384,13 @@ async function openCompareModal() {
     $('sheet-compare').close();
   });
 
-  $('sheet-compare').showModal();
+  openSheet('sheet-compare');
 }
 
 /* ───────────────────────── 스캔 ───────────────────────── */
 
 function openScannerModal() {
-  $('sheet-scanner').showModal();
+  openSheet('sheet-scanner');
   const status = $('scanner-status');
   if (!scannerInstance || !scannerInstance.videoElement) {
     scannerInstance = new BarcodeScanner({
@@ -1289,7 +1408,7 @@ function openScannerModal() {
 
 function closeScannerModal() {
   if (scannerInstance) scannerInstance.stopCamera();
-  $('sheet-scanner').close();
+  if ($('sheet-scanner').open) $('sheet-scanner').close();
 }
 
 async function handleBarcodeScanned(barcode) {
@@ -1316,7 +1435,7 @@ function openReportSheet(p, queryText = '', barcode = '') {
   $('sheet-report').dataset.barcode = barcode || '';
   $('report-form-status').textContent = API_BASE ? '' : '접수 창구를 준비 중입니다. 지금은 제출할 수 없습니다.';
   $('btn-submit-report').disabled = !API_BASE;
-  $('sheet-report').showModal();
+  openSheet('sheet-report');
 }
 
 async function submitReport() {

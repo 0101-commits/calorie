@@ -8,9 +8,10 @@
   <title>프로틴레이더, 편의점과 외식 단백질 비교</title>
   <meta name="description" content="편의점, 외식, 마트 상품의 값과 단백질을 비교하고 한 끼를 골라 주는 서비스">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/app.css?v=3.1">
+  <link rel="stylesheet" href="css/app.css?v=3.2">
 </head>
 <body>
+  <a class="skip" id="skip-list" href="#home-list">상품 목록으로 건너뛰기</a>
   <header class="topbar">
     <a href="#" class="brand" id="nav-brand">프로틴레이더</a>
     <nav class="tabs" aria-label="주요 화면">
@@ -76,6 +77,7 @@
           <p id="home-basis-text">100kcal에 5.5g이 안 되는 상품은 뺐습니다.</p>
           <button type="button" id="home-basis-toggle">모두 보기</button>
         </div>
+        <p class="old-note" id="home-old" hidden></p>
         <div id="home-list" class="rows"></div>
         <button class="btn btn-wide" id="home-more" type="button" hidden></button>
         <div id="washing-section" hidden>
@@ -110,6 +112,7 @@
           <label><span>거르기</span>
             <select id="ranking-filter" class="select">
               <option value="all">전체</option>
+              <option value="ab">A, B등급만</option>
               <option value="clean">안심 원료만</option>
               <option value="verified">고단백 표시 맞는 것만</option>
               <option value="under5k">5천원 이하</option>
@@ -133,6 +136,7 @@
       </div>
       <div class="results">
         <p class="count" id="ranking-count" role="status" aria-live="polite"></p>
+        <p class="old-note" id="ranking-old" hidden></p>
         <div id="ranking-list-container" class="rows"></div>
         <button class="btn btn-wide" id="ranking-more" type="button" hidden></button>
       </div>
@@ -146,7 +150,7 @@
         <h1>내 기준</h1>
         <h2 class="field-title">가까운 예시</h2>
         <div class="chips" id="preset-chips" role="group" aria-label="예시 고르기">
-          <button type="button" class="chip active" aria-pressed="true" data-preset="diet_female">다이어트 여성</button>
+          <button type="button" class="chip" aria-pressed="false" data-preset="diet_female">다이어트 여성</button>
           <button type="button" class="chip" aria-pressed="false" data-preset="lean_male">린매스업 남성</button>
           <button type="button" class="chip" aria-pressed="false" data-preset="bulk_male">벌크업 남성</button>
         </div>
@@ -163,9 +167,9 @@
             <label class="field"><span>성별</span>
               <select id="input-gender" class="select"><option value="female">여성</option><option value="male">남성</option></select>
             </label>
-            <label class="field"><span>나이</span><input type="number" id="input-age" class="input" value="28" min="15" max="80" inputmode="numeric"></label>
-            <label class="field"><span>키 (cm)</span><input type="number" id="input-height" class="input" value="162" inputmode="numeric"></label>
-            <label class="field"><span>체중 (kg)</span><input type="number" id="input-weight" class="input" value="54" inputmode="numeric"></label>
+            <label class="field"><span>나이</span><input type="number" id="input-age" aria-describedby="input-age-err" class="input" value="28" min="15" max="80" inputmode="numeric"><small class="err" id="input-age-err" role="alert"></small></label>
+            <label class="field"><span>키 (cm)</span><input type="number" id="input-height" aria-describedby="input-height-err" class="input" value="162" inputmode="numeric"><small class="err" id="input-height-err" role="alert"></small></label>
+            <label class="field"><span>체중 (kg)</span><input type="number" id="input-weight" aria-describedby="input-weight-err" class="input" value="54" inputmode="numeric"><small class="err" id="input-weight-err" role="alert"></small></label>
             <label class="field wide"><span>활동 수준</span>
               <select id="input-activity" class="select">
                 <option value="sedentary">거의 안 움직임</option>
@@ -313,6 +317,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=3.1"></script>
+  <script type="module" src="js/app.js?v=3.2"></script>
 </body>
 </html>

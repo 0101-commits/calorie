@@ -55,13 +55,18 @@ export function dateText(iso, withYear = false) {
   return `${withYear ? `${m[1]}년 ` : ''}${Number(m[2])}월 ${Number(m[3])}일`;
 }
 
-/** 자료의 확인일 범위. 날짜를 글로 박지 않고 값에서 계산한다. */
+/** 자료의 확인일. 날짜를 글로 박지 않고 값에서 계산한다. */
 export function verifiedRange(list) {
-  const dates = list.map(p => p.verified_at).filter(Boolean).sort();
+  const dates = [...new Set(list.map(p => p.verified_at).filter(Boolean))].sort();
   if (!dates.length) return '';
   const a = dates[0];
   const b = dates[dates.length - 1];
-  return a === b ? dateText(a, true) : `${dateText(a, true)}부터 ${dateText(b, a.slice(0, 4) !== b.slice(0, 4))}까지`;
+  if (a === b) return `${dateText(a, true)}에`;
+  if (dates.length === 2) {
+    const sameMonth = a.slice(0, 7) === b.slice(0, 7);
+    return `${dateText(a, true)}과 ${sameMonth ? `${Number(b.slice(8, 10))}일` : dateText(b, a.slice(0, 4) !== b.slice(0, 4))}에`;
+  }
+  return `${dateText(a, true)}부터 ${dateText(b, a.slice(0, 4) !== b.slice(0, 4))} 사이에`;
 }
 
 export const PW_TEXT = { verified: '고단백 표시 맞음', conditional: '표시 기준 일부만 맞음', washing: '고단백 표시 따져 볼 것' };
