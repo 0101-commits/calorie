@@ -59,27 +59,8 @@ fs.writeFileSync(seedPath, JSON.stringify(items, null, 2), 'utf-8');
 const qPath = path.join(rootDir, 'data', 'quarantine', 'copied_ingredients.json');
 fs.writeFileSync(qPath, JSON.stringify(quarantine, null, 2), 'utf-8');
 
-// 재확인 큐 — 브랜드 공식 원재료를 다시 받아야 하는 목록
-const queuePath = path.join(rootDir, 'data', 'recheck_queue.json');
-const queue = fs.existsSync(queuePath) ? JSON.parse(fs.readFileSync(queuePath, 'utf-8')) : [];
-const queued = new Set(queue.map(q => q.menu_id));
-for (const g of groups) {
-  for (const it of g.items) {
-    if (queued.has(it.menu_id)) continue;
-    queue.push({
-      menu_id: it.menu_id,
-      brand: it.brand,
-      brand_code: it.brand_code || null,
-      name: it.name,
-      field: 'ingredients_raw',
-      reason: 'copied_ingredients',
-      queued_at: new Date().toISOString().slice(0, 10)
-    });
-  }
-}
-fs.writeFileSync(queuePath, JSON.stringify(queue, null, 2), 'utf-8');
 
 console.log(`\n✅ seed.json 에서 ${affectedIds.size}건의 원재료를 비웠습니다.`);
 console.log(`   격리 기록: data/quarantine/copied_ingredients.json (${groups.length}묶음)`);
-console.log(`   재확인 큐: data/recheck_queue.json (${queue.length}건)\n`);
+console.log('   비운 원재료는 collect_ingredients.js 가 다시 받는다\n');
 console.log('다음: npm run pipeline 으로 다시 빌드하면 해당 건의 CleanRadar·흡수 속도가 "미확보"로 바뀝니다.\n');
