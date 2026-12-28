@@ -19,7 +19,7 @@ import {
   pprText, cpdText, pricePer100gProtein, dateText, verifiedRange, PW_TEXT,
   categoryName, categoryArt, GROUPS, median
 } from './view.js';
-import { renderPlot } from './plot.js';
+import { renderPlot, axisMax } from './plot.js';
 
 // 제보·신고 수신 엔드포인트. 비어 있으면 화면이 "준비 중"이라고 정직하게 말한다.
 const API_BASE = (typeof window !== 'undefined' && window.PR_API_BASE) || '';
@@ -220,11 +220,16 @@ function setupEventListeners() {
 
   setupPlotEvents();
 
+  // 막대의 자리는 점 그림 가로와 같은 제곱근 눈금이다. 화살표 키는 100원씩 옮긴다.
   $('budget-range').addEventListener('input', (e) => {
-    state.budget = Number(e.target.value);
-    state.homeShown = HOME_PAGE;
-    state.picked = null;
-    renderHome();
+    if (!state.index.length) return;
+    setBudget(axisMax(state.index) * (Number(e.target.value) / 1000) ** 2);
+  });
+  $('budget-range').addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -100, ArrowDown: -100, ArrowRight: 100, ArrowUp: 100, PageDown: -1000, PageUp: 1000, Home: -Infinity, End: Infinity }[e.key];
+    if (!step || !state.index.length) return;
+    e.preventDefault();
+    setBudget(state.budget + step);
   });
   $('home-sort').addEventListener('change', (e) => {
     state.homeSort = e.target.value;
@@ -412,11 +417,6 @@ function announce(node, text) {
 /* ───────────────────────── 홈 ───────────────────────── */
 
 function renderAll() {
-  const prices = state.index.map(p => p.price_krw).filter(v => v > 0);
-  const range = $('budget-range');
-  range.min = Math.floor(Math.min(...prices) / 500) * 500;
-  range.max = Math.ceil(Math.max(...prices) / 100) * 100;
-  range.value = state.budget;
   $('legend').innerHTML = GROUPS.map(([k, label]) => `<li class="g-${k}"><i></i>${label}</li>`).join('') +
     '<li><i class="hollow"></i>가격 추정</li>';
   $('data-freshness').textContent = `값과 영양 성분을 확인한 날은 ${verifiedRange(state.index)}입니다.`;
@@ -427,6 +427,18 @@ function renderAll() {
   if (state.activeTab === 'calc') renderCalcTab();
   updateCompareDock();
   if (state.query) renderSearch();
+}
+
+const MIN_BUDGET = 500;
+
+function setBudget(value) {
+  const prices = state.index.map(p => p.price_krw || 0);
+  const top = Math.ceil(Math.max(...prices) / 100) * 100;
+  const budget = Math.min(top, Math.max(MIN_BUDGET, Math.round(value / 100) * 100));
+  state.budget = budget;
+  state.homeShown = HOME_PAGE;
+  state.picked = null;
+  renderHome();
 }
 
 const inMode = (p, mode) => RANKING_MODES[mode].channels.includes(p.channel);
@@ -441,8 +453,9 @@ function homeList() {
 function renderHome() {
   $('budget-label').textContent = `${num(state.budget)}원`;
   const range = $('budget-range');
-  const fill = (state.budget - range.min) / (range.max - range.min) * 100;
-  range.style.setProperty('--fill', `${fill}%`);
+  const pos = Math.sqrt(state.budget / axisMax(state.index));
+  range.value = Math.round(pos * 1000);
+  range.style.setProperty('--fill', `${pos * 100}%`);
   range.setAttribute('aria-valuetext', `${num(state.budget)}원까지`);
   drawPlot();
   renderHomeList();
@@ -462,8 +475,7 @@ function drawPlot() {
     top,
     selected
   });
-  const lit = state.points.filter(pt => pt.lit).length;
-  $('plot-summary').textContent = `점 그림. 상품 ${num(state.points.length)}개의 값과 단백질입니다. ${RANKING_MODES[state.homeMode].label} ${num(state.budget)}원까지는 ${num(lit)}개입니다.` +
+  $('plot-summary').textContent = `점 그림. 상품 ${num(state.points.length)}개의 값과 단백질입니다. ${RANKING_MODES[state.homeMode].label} ${num(state.budget)}원까지 등급을 매긴 것은 ${num(list.length)}개입니다.` +
     (top ? ` 등급을 매긴 것 가운데 단백질이 가장 많은 것은 ${top.brand} ${top.name}, ${num(top.price_krw)}원에 ${top.protein_g}g입니다.` : '');
 }
 
@@ -946,7 +958,7 @@ function renderPriceTag(p) {
         <div><dt>단백질</dt><dd>${gram(p.protein_g, p.protein_g_status)}</dd></div>
         <div><dt>1,000원에</dt><dd>${p.price_krw_status === 'unknown' ? '모름' : gram(p.ppr)}</dd></div>
         <div><dt>100kcal에</dt><dd>${gram(p.cpd)}</dd></div>
-        <div class="wide"><dt>품질 따진 단백질</dt><dd>${gram(p.npi)}</dd></div>
+        <div class="wide"><dt>품질 따진 단백질${(p.grade_hold_reason?.unknown_penalty_inputs || []).length ? ' (감점 정보 일부 없음)' : ''}</dt><dd>${gram(p.npi)}</dd></div>
       </dl>
     </div>`;
 }
@@ -1000,7 +1012,10 @@ function renderWhyBlock(p) {
 /** 같은 종류(등급을 매긴 것)의 가운데 값과 견준다. 저장된 값을 늘어놓을 뿐 새 판정은 하지 않는다. */
 function renderCompareBars(p) {
   if (p.grade_eligible === false) return '';
-  const same = state.products.filter(x => x.category === p.category && x.grade_eligible !== false);
+  // 매장과 대용량은 기준이 달라 같은 쪽 상품끼리만 견준다.
+  const mode = Object.values(RANKING_MODES).find(m => m.channels.includes(p.channel));
+  const same = state.products.filter(x => x.category === p.category && x.grade_eligible !== false &&
+    (!mode || mode.channels.includes(x.channel)));
   if (same.length < 3) return '';
   const rows = [['1,000원에', p.ppr, median(same.map(x => x.ppr))], ['100kcal에', p.cpd, median(same.map(x => x.cpd))]]
     .map(([label, mine, mid]) => {
@@ -1009,7 +1024,7 @@ function renderCompareBars(p) {
         <div class="bar"><span>가운데 값</span><i class="mid" style="width:${Math.round(mid / max * 100)}%"></i><b>${mid}g</b></div>`;
     }).join('');
   const kind = p.category === '기타' ? '기타로 묶인 상품' : categoryName(p.category);
-  return `<section class="sec"><h3>같은 ${escapeHtml(kind)} ${num(same.length)}개와 견주면</h3>${rows}</section>`;
+  return `<section class="sec"><h3>${mode ? `${mode.label}, ` : ''}같은 ${escapeHtml(kind)} ${num(same.length)}개와 견주면</h3>${rows}</section>`;
 }
 
 function renderWashingBlock(p) {

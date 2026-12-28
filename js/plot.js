@@ -5,15 +5,19 @@ import { escapeHtml, groupOf, num } from './view.js';
 
 const short = s => (s.length > 14 ? `${s.slice(0, 13)}…` : s);
 
+/** 가로 눈금의 끝 값. 금액 막대도 같은 눈금을 쓴다. */
+export const axisMax = items => Math.ceil(Math.max(...items.map(p => p.price_krw || 0), 1000) / 1000) * 1000;
+
 /**
  * @returns {Array<{p:object,x:number,y:number}>} 점 위치(누른 곳에서 가장 가까운 점 찾기용)
  */
 export function renderPlot(host, { items, budget, isLit, top, selected }) {
   const width = Math.max(280, Math.round(host.clientWidth || 358));
   const height = width >= 560 ? 440 : 224;
-  const pad = { l: 10, r: 10, t: 14, b: 26 };
+  // 좌우 여백은 금액 막대 손잡이의 반지름과 같아야 분홍 칸 끝과 손잡이가 맞는다.
+  const pad = { l: 14, r: 14, t: 14, b: 26 };
   const priced = items.filter(p => p.price_krw > 0 && typeof p.protein_g === 'number');
-  const maxX = Math.ceil(Math.max(...priced.map(p => p.price_krw), 1000) / 1000) * 1000;
+  const maxX = axisMax(priced);
   const maxY = Math.ceil(Math.max(...priced.map(p => p.protein_g), 10) / 10) * 10;
   // 가로는 제곱근 눈금: 싼 값에 상품이 몰려 있어 낮은 금액 쪽을 넓게 편다. 눈금에 실제 금액을 적는다.
   const X = v => pad.l + Math.sqrt(v / maxX) * (width - pad.l - pad.r);
