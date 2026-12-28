@@ -61,7 +61,7 @@ export class BarcodeScanner {
 
     // 네이티브 미지원이면 ZXing 을 먼저 준비한다.
     if (!this.hasNativeDetector && !this.zxingReader) {
-      this.onStatus('바코드 인식기를 불러오는 중…');
+      this.onStatus('바코드 읽기를 준비하는 중입니다.');
       const ZXing = await loadZXing();
       if (ZXing) {
         try {
@@ -85,7 +85,7 @@ export class BarcodeScanner {
       this.videoElement.srcObject = this.stream;
       await this.videoElement.play();
       this.isScanning = true;
-      this.onStatus(`카메라로 바코드를 비춰 주세요 (${this.engineName})`);
+      this.onStatus('카메라로 바코드를 비춰 주세요.');
 
       if (this.hasNativeDetector) {
         this.scanLoop();
