@@ -14,6 +14,8 @@ const siteDir = path.join(rootDir, '_site');
 const FILES = [
   'index.html',
   '.nojekyll',
+  'icon.svg',
+  'apple-touch-icon.png',
   'data.json',
   'data_index.json',
   'data_meta.json'
