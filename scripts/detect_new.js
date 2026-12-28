@@ -21,6 +21,7 @@ const rootDir = path.join(__dirname, '..');
 // HTTP 헤더는 ASCII 만 담을 수 있다(비ASCII 를 넣으면 fetch 가 ByteString 오류를 낸다).
 const UA = 'ProteinRadarBot/2.0 (+https://0101-commits.github.io/calorie/; nutrition-change detection; contact via site policy page)';
 const DEFAULT_INTERVAL_MS = 5000;
+const FETCH_TIMEOUT_MS = 30000;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -50,15 +51,21 @@ function textHash(html) {
 }
 
 async function fetchWithGuards(url) {
-  const res = await fetch(url, {
-    headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml' },
-    redirect: 'follow'
-  });
-  if (res.status === 403 || res.status === 429) {
-    return { blocked: true, status: res.status };
+  // 한 곳의 접속 실패가 전체를 멈추지 않게 오류를 값으로 돌려준다(12-14, 12-21 fetch failed 로 전부 중단).
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': UA, 'Accept': 'text/html,application/xhtml+xml' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+    });
+    if (res.status === 403 || res.status === 429) {
+      return { blocked: true, status: res.status };
+    }
+    if (!res.ok) return { error: `HTTP ${res.status}` };
+    return { html: await res.text() };
+  } catch (err) {
+    return { error: `접속 실패 (${err.cause?.code || err.name}: ${err.message})` };
   }
-  if (!res.ok) return { error: `HTTP ${res.status}` };
-  return { html: await res.text() };
 }
 
 async function main() {
@@ -83,6 +90,8 @@ async function main() {
 
   let changed = 0;
   let skippedWindow = 0;
+  let tried = 0;
+  let failed = 0;
   for (const s of targets) {
     // robots 가 방문 시간대를 지정했으면 그 창 밖에서는 아예 요청하지 않는다.
     if (!withinVisitWindow(s.visit_time_utc)) {
@@ -91,6 +100,7 @@ async function main() {
       continue;
     }
 
+    tried++;
     const r = await fetchWithGuards(s.url);
     // 요청 간격은 robots 의 Crawl-delay 를 따르고, 없으면 기본 5초를 쓴다.
     await sleep(Math.max(DEFAULT_INTERVAL_MS, (Number(s.crawl_delay_sec) || 0) * 1000));
@@ -102,6 +112,7 @@ async function main() {
       continue;
     }
     if (r.error) {
+      failed++;
       console.warn(`  ${s.name}: ${r.error}`);
       continue;
     }
@@ -132,7 +143,10 @@ async function main() {
   fs.writeFileSync(sourcesPath, JSON.stringify(sources, null, 2), 'utf-8');
   fs.writeFileSync(candidatesPath, JSON.stringify(candidates, null, 2), 'utf-8');
   console.log(`변경 ${changed}건 · 후보 큐 누적 ${candidates.length}건` +
-    (skippedWindow ? ` · 방문 시간대 밖 ${skippedWindow}곳` : ''));
+    (skippedWindow ? ` · 방문 시간대 밖 ${skippedWindow}곳` : '') +
+    (failed ? ` · 접속 실패 ${failed}곳` : ''));
+  // 모두 실패하면 이쪽(네트워크, 코드) 문제일 수 있어 실행을 실패로 남긴다.
+  if (tried > 0 && failed === tried) throw new Error(`${tried}곳 모두 접속 실패`);
 }
 
 main().catch(err => {
