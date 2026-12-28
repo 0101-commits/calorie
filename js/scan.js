@@ -35,6 +35,7 @@ export class BarcodeScanner {
     this.onStatus = options.onStatus || (() => {});
     this.isScanning = false;
     this.stream = null;
+    this.run = 0; // 창을 닫으면 올라간다. 늦게 받은 카메라는 바로 끈다.
     this.hasNativeDetector = typeof window !== 'undefined' && 'BarcodeDetector' in window;
     this.detector = null;
     this.zxingReader = null;
@@ -59,9 +60,11 @@ export class BarcodeScanner {
     if (videoEl) this.videoElement = videoEl;
     if (!this.videoElement) throw new Error('Video element가 지정되지 않았습니다.');
 
+    const run = ++this.run;
+
     // 네이티브 미지원이면 ZXing 을 먼저 준비한다.
     if (!this.hasNativeDetector && !this.zxingReader) {
-      this.onStatus('바코드 인식기를 불러오는 중…');
+      this.onStatus('바코드 읽기를 준비하는 중입니다.');
       const ZXing = await loadZXing();
       if (ZXing) {
         try {
@@ -73,7 +76,7 @@ export class BarcodeScanner {
     }
 
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: 'environment' },
           width: { ideal: 1280 },
@@ -81,11 +84,17 @@ export class BarcodeScanner {
         },
         audio: false
       });
+      if (run !== this.run) {
+        stream.getTracks().forEach(track => track.stop());
+        return false;
+      }
+      this.stream = stream;
 
-      this.videoElement.srcObject = this.stream;
+      this.videoElement.srcObject = stream;
       await this.videoElement.play();
+      if (run !== this.run) return false;
       this.isScanning = true;
-      this.onStatus(`카메라로 바코드를 비춰 주세요 (${this.engineName})`);
+      this.onStatus('카메라로 바코드를 비춰 주세요.');
 
       if (this.hasNativeDetector) {
         this.scanLoop();
@@ -101,6 +110,7 @@ export class BarcodeScanner {
       }
       return true;
     } catch (err) {
+      if (run !== this.run) return false;
       console.warn('카메라 권한 거부 또는 미지원 기기:', err);
       this.onError(err);
       return false;
@@ -108,6 +118,7 @@ export class BarcodeScanner {
   }
 
   stopCamera() {
+    this.run++;
     this.isScanning = false;
     if (this.zxingReader) {
       try { this.zxingReader.reset(); } catch (e) { /* 이미 정지 */ }

@@ -35,3 +35,20 @@ test('바코드 인식 코드는 확인한 판 그대로다 (@zxing/library 0.21
   const sum = crypto.createHash('sha384').update(fs.readFileSync(path.join(rootDir, 'js', 'vendor', 'zxing.min.js'))).digest('base64');
   assert.equal(sum, 'BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB');
 });
+
+test('카메라 허용을 기다리는 사이 창을 닫으면 받은 track 을 바로 멈춘다', async () => {
+  const { BarcodeScanner } = await import('../js/scan.js');
+  let allow;
+  let stopped = 0;
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { mediaDevices: { getUserMedia: () => new Promise(r => { allow = r; }) } } });
+  const scanner = new BarcodeScanner({ videoElement: { play: async () => {} } });
+  scanner.hasNativeDetector = true;
+  const started = scanner.startCamera();
+  scanner.stopCamera();
+  allow({ getTracks: () => [{ stop: () => { stopped++; } }] });
+  assert.equal(await started, false);
+  assert.equal(stopped, 1);
+  assert.equal(scanner.stream, null);
+  if (before) Object.defineProperty(globalThis, 'navigator', before);
+});

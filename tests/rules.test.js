@@ -77,3 +77,8 @@ test('G5-6. 등급 컷은 기획서 §1.7 벤치마크 6건과 모순되지 않�
     assert.equal(g, r.expect, `${r.name}: 평균 ${avg.toFixed(2)} → ${g} (기대 ${r.expect})`);
   }
 });
+
+test('첫 화면이 쓰는 고단백 열량 기준은 룰 파일과 같다', () => {
+  const file = JSON.parse(fs.readFileSync(new URL('../rules/rule_v1.1.json', import.meta.url), 'utf-8'));
+  assert.equal(DEFAULT_RULES.protein_claims.high_protein.kcal_g_per_100kcal, file.protein_claims.high_protein.kcal_g_per_100kcal);
+});

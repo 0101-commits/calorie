@@ -58,6 +58,8 @@ export function findBestCombos(items, mealTarget, options = {}) {
 
   const eligible = items
     .filter(item => {
+      // 「편의점 한 끼 조합」이므로 편의점 상품만 담는다.
+      if (item.channel !== 'cvs') return false;
       if (!item.price_krw || item.price_krw > budget) return false;
       if (!item.kcal || !item.protein_g) return false;
       // 워싱 의심(🔴)은 개인 맞춤 추천에서 제외한다 — 기획서 §2.4 하드 필터.
