@@ -23,6 +23,7 @@ button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 a { color: var(--red-deep); }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+::placeholder { color: var(--sub); opacity: 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 h1 { font-size: 25px; line-height: 1.32; font-weight: 800; letter-spacing: -.02em; }
