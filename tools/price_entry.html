@@ -76,6 +76,12 @@ let query = '';
 
 const $ = s => document.querySelector(s);
 
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
 async function load() {
   const res = await fetch('/api/pending');
   items = await res.json();
@@ -98,18 +104,18 @@ function render() {
     list.innerHTML = '<div class="empty">해당하는 상품이 없습니다.</div>';
   } else {
     list.innerHTML = rows.map(it => `
-      <div class="row ${it.price_krw ? 'done' : ''}" data-id="${it.menu_id}">
+      <div class="row ${it.price_krw ? 'done' : ''}" data-id="${escapeHtml(it.menu_id)}">
         <div>
-          <div class="name">${it.name}</div>
+          <div class="name">${escapeHtml(it.name)}</div>
           <div class="meta">
-            <span class="tag">${it.chain}</span>
-            <span class="tag">${it.category}</span>
+            <span class="tag">${escapeHtml(it.chain)}</span>
+            <span class="tag">${escapeHtml(it.category)}</span>
             ${it.marketing_claim ? '<span class="tag">단백질 표기</span>' : ''}
-            ${it.serving_g}g · ${it.kcal}kcal · 단백질 ${it.protein_g}g · 나트륨 ${it.sodium_mg ?? '—'}mg
+            ${escapeHtml(it.serving_g)}g · ${escapeHtml(it.kcal)}kcal · 단백질 ${escapeHtml(it.protein_g)}g · 나트륨 ${escapeHtml(it.sodium_mg ?? '—')}mg
           </div>
         </div>
         <input type="number" inputmode="numeric" min="300" max="30000" step="50"
-               placeholder="원" value="${it.price_krw ?? ''}" aria-label="${it.name} 가격">
+               placeholder="원" value="${escapeHtml(it.price_krw)}" aria-label="${escapeHtml(it.name)} 가격">
       </div>`).join('');
   }
   updateStatus();
@@ -151,6 +157,7 @@ $('#save').addEventListener('click', async () => {
       body: JSON.stringify(items)
     });
     const r = await res.json();
+    if (!res.ok) throw new Error(r.error || `상태 ${res.status}`);
     $('#status').textContent = `저장됨 · 가격 입력 ${r.priced}건`;
   } catch (err) {
     $('#status').textContent = '저장 실패: ' + err.message;

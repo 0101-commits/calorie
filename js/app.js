@@ -416,6 +416,11 @@ function escapeHtml(s) {
   ));
 }
 
+/** 링크·사진 주소는 http(s) 만 쓴다. */
+export function safeUrl(u) {
+  return /^https?:\/\//i.test(u || '') ? String(u) : '';
+}
+
 function announce(node, text) {
   if (node) node.textContent = text;
 }
@@ -813,9 +818,9 @@ function createProductCardElement(p, highlightMetric = 'ppr') {
   const stampText = hold ? '?' : p.grade;
   const stampLabel = hold ? '등급 보류' : `종합 ${p.grade}등급`;
 
-  const photoHtml = p.image_url
-    ? `<img src="${escapeHtml(p.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"
-         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+  const imageUrl = safeUrl(p.image_url);
+  const photoHtml = imageUrl
+    ? `<img src="${escapeHtml(imageUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">
        <span class="fallback-emoji" aria-hidden="true" style="display:none;">${categoryIcon(p)}</span>`
     : `<span class="fallback-emoji" aria-hidden="true">${categoryIcon(p)}</span>`;
 
@@ -832,6 +837,14 @@ function createProductCardElement(p, highlightMetric = 'ppr') {
     </span>
     <span class="sr-only">${stampLabel}</span>
   `;
+
+  const photo = card.querySelector('.card-photo img');
+  if (photo) {
+    photo.addEventListener('error', () => {
+      photo.style.display = 'none';
+      photo.nextElementSibling.style.display = 'flex';
+    });
+  }
 
   card.addEventListener('click', () => openDetailModal(p));
   return card;
@@ -851,8 +864,10 @@ async function openDetailModal(pLight) {
   const isComparing = state.compareList.includes(p.menu_id);
   const chLabel = CH_LABEL[p.channel] || '기타';
 
-  const heroImageHtml = p.image_url
-    ? `<div class="detail-hero-photo"><img src="${escapeHtml(p.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';"></div>`
+  const heroUrl = safeUrl(p.image_url);
+  const sourceUrl = safeUrl(p.source_url);
+  const heroImageHtml = heroUrl
+    ? `<div class="detail-hero-photo"><img src="${escapeHtml(heroUrl)}" alt="" referrerpolicy="no-referrer"></div>`
     : '';
 
   el.sheetDetailContent.innerHTML = `
@@ -885,10 +900,13 @@ async function openDetailModal(pLight) {
 
     <div class="detail-source">
       출처 ${escapeHtml(p.source_type)}
-      ${p.source_url ? `· <a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener noreferrer">원본 보기</a>` : '· 패키지 촬영본'}
+      ${sourceUrl ? `· <a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">원본 보기</a>` : '· 패키지 촬영본'}
       · 확인일 ${escapeHtml(p.verified_at)} · 룰 ${escapeHtml(p.rule_version)}
     </div>
   `;
+
+  const heroImg = el.sheetDetailContent.querySelector('.detail-hero-photo img');
+  if (heroImg) heroImg.addEventListener('error', () => { heroImg.parentElement.style.display = 'none'; });
 
   bindDetailEvents(p);
 }
@@ -1194,7 +1212,7 @@ async function openCompareModal() {
           ${row('열량', items.map(m => `<td>${fmtValue(m.kcal, m.kcal_status, 'kcal')}</td>`).join(''))}
           ${row('나트륨', items.map(m => `<td>${fmtValue(m.sodium_mg, m.sodium_mg_status, 'mg')}</td>`).join(''))}
           ${row('확인일', items.map(m => `<td>${escapeHtml(m.verified_at)}</td>`).join(''))}
-          ${row('출처', items.map(m => `<td>${m.source_url ? `<a href="${escapeHtml(m.source_url)}" target="_blank" rel="noopener noreferrer">원본</a>` : escapeHtml(m.source_type)}</td>`).join(''))}
+          ${row('출처', items.map(m => `<td>${safeUrl(m.source_url) ? `<a href="${escapeHtml(safeUrl(m.source_url))}" target="_blank" rel="noopener noreferrer">원본</a>` : escapeHtml(m.source_type)}</td>`).join(''))}
         </tbody>
       </table>
     </div>

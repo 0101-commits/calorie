@@ -17,6 +17,10 @@ const rootDir = path.join(__dirname, '..');
 const PENDING = path.join(rootDir, 'data', 'pending_prices.json');
 const PAGE = path.join(rootDir, 'tools', 'price_entry.html');
 const PORT = Number(process.env.PORT || 8123);
+// 이 도구의 화면이 보낸 요청만 받는다.
+const HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
+const ORIGINS = HOSTS.map(h => `http://${h}`);
+const MAX_BODY = 1024 * 1024;
 
 function readPending() {
   if (!fs.existsSync(PENDING)) return [];
@@ -29,6 +33,9 @@ function send(res, status, body, type = 'application/json; charset=utf-8') {
 }
 
 const server = http.createServer(async (req, res) => {
+  if (!HOSTS.includes(req.headers.host)) {
+    return send(res, 403, JSON.stringify({ ok: false, error: '이 컴퓨터의 가격 입력 화면에서만 쓸 수 있습니다.' }));
+  }
   const url = new URL(req.url, `http://localhost:${PORT}`);
 
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
@@ -40,11 +47,26 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && url.pathname === '/api/save') {
-    let raw = '';
-    req.on('data', c => { raw += c; });
+    const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    if (!ORIGINS.includes(req.headers.origin) || type !== 'application/json') {
+      return send(res, 403, JSON.stringify({ ok: false, error: '이 컴퓨터의 가격 입력 화면에서만 저장할 수 있습니다.' }));
+    }
+    const chunks = [];
+    let size = 0;
+    req.on('data', c => {
+      if (size > MAX_BODY) return;   // 이미 거절했다 — 나머지는 버린다
+      size += c.length;
+      if (size > MAX_BODY) {
+        chunks.length = 0;
+        res.setHeader('Connection', 'close');
+        return send(res, 413, JSON.stringify({ ok: false, error: '저장할 내용이 너무 큽니다.' }));
+      }
+      chunks.push(c);
+    });
     req.on('end', () => {
+      if (size > MAX_BODY) return;
       try {
-        const incoming = JSON.parse(raw);
+        const incoming = JSON.parse(Buffer.concat(chunks).toString('utf-8'));
         const byId = new Map(incoming.map(x => [x.menu_id, x]));
         const merged = readPending().map(it => {
           const got = byId.get(it.menu_id);

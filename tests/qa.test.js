@@ -96,3 +96,16 @@ test('4. 브랜드가 다른데 원재료 문자열이 같으면 잡아낸다 (G
   ];
   assert.equal(findCopiedIngredientGroups(short).length, 0);
 });
+
+test('5. R5 출처·사진 주소는 http(s) 여야 한다', () => {
+  const base = {
+    menu_id: 'x', price_krw: 2500, serving_g: 100, kcal: 110, protein_g: 23, sodium_mg: 420,
+    source_type: 'T4', source_url: 'https://cu.bgfretail.com', verified_at: '2026-09-15', rule_version: 'v1.0'
+  };
+  const r5 = over => validateMenuQA({ ...base, ...over }).errors.filter(e => e.rule === 'R5').length;
+  for (const image_url of ['', null, undefined, 'https://a.kr/b.jpg', 'http://a.kr/b.jpg']) assert.equal(r5({ image_url }), 0);
+  for (const bad of ['javascript:alert(1)', 'data:image/svg+xml,x', '//a.kr/b.jpg']) {
+    assert.equal(r5({ image_url: bad }), 1, bad);
+    assert.equal(r5({ source_url: bad }), 1, bad);
+  }
+});
