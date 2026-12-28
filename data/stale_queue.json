@@ -1,1 +1,1802 @@
-[]
+[
+  {
+    "menu_id": "mart-nobrand-frozen-chicken-breast-100",
+    "brand": "노브랜드",
+    "name": "노브랜드 냉동 닭가슴살 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://emart.ssg.com"
+  },
+  {
+    "menu_id": "mart-nobrand-frozen-tenderloin-100",
+    "brand": "노브랜드",
+    "name": "노브랜드 냉동 닭안심 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://emart.ssg.com"
+  },
+  {
+    "menu_id": "mart-costco-rotisserie-chicken-serving-200",
+    "brand": "코스트코",
+    "name": "로티세리 치킨 (1/4마리 200g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.costco.co.kr"
+  },
+  {
+    "menu_id": "online-rankingdak-eatmate-smoked-chicken-100",
+    "brand": "랭킹닭컴",
+    "name": "잇메이트 훈제 닭가슴살 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "online-rankingdak-eatmate-low-sodium-chicken-100",
+    "brand": "랭킹닭컴",
+    "name": "잇메이트 저염 닭가슴살 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "mart-suzis-costco-suzies-pepper-chicken-100",
+    "brand": "수지스",
+    "name": "수지스 페퍼 닭가슴살 100g (1팩 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.costco.co.kr"
+  },
+  {
+    "menu_id": "mart-suzis-costco-suzies-grilled-chicken-100",
+    "brand": "수지스",
+    "name": "수지스 그릴드 닭가슴살 100g (1팩 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.costco.co.kr"
+  },
+  {
+    "menu_id": "online-rankingdak-eatmate-soft-tenderloin-garlic-100",
+    "brand": "랭킹닭컴",
+    "name": "잇메이트 소프트 닭안심 마늘맛 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "mart-homeplus-signature-chicken-breast-100",
+    "brand": "홈플러스",
+    "name": "홈플러스 시그니처 수비드 닭가슴살 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.homeplus.co.kr"
+  },
+  {
+    "menu_id": "online-heodak-steam-chicken-garlic-100",
+    "brand": "허닭",
+    "name": "허닭 스팀 닭가슴살 마늘맛 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.heodak.com"
+  },
+  {
+    "menu_id": "mart-homeplus-signature-chicken-cube-100",
+    "brand": "홈플러스",
+    "name": "홈플러스 시그니처 닭가슴살 큐브 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.homeplus.co.kr"
+  },
+  {
+    "menu_id": "online-rankingdak-masitdak-soft-chicken-breast-100",
+    "brand": "랭킹닭컴",
+    "name": "맛있닭 소프트 닭가슴살 마늘맛 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "online-myprotein-impact-whey-single-25",
+    "brand": "마이프로틴",
+    "name": "임팩트 웨이 프로틴 1스쿱 (밀크티맛 25g)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.myprotein.co.kr"
+  },
+  {
+    "menu_id": "mart-nobrand-fresh-tofu-100",
+    "brand": "노브랜드",
+    "name": "노브랜드 고소한 찌개부침두부 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://emart.ssg.com"
+  },
+  {
+    "menu_id": "online-heodak-slice-chicken-chili-100",
+    "brand": "허닭",
+    "name": "허닭 슬라이스 닭가슴살 칠리 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.heodak.com"
+  },
+  {
+    "menu_id": "mart-nobrand-soymilk-unsweetened-190",
+    "brand": "노브랜드",
+    "name": "노브랜드 고소한 순수두유 무가당 190mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://emart.ssg.com"
+  },
+  {
+    "menu_id": "cvs-cu-deuktem-chicken-100",
+    "brand": "CU",
+    "name": "득템 훈제 닭가슴살 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T4",
+    "source_url": "https://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "online-goobne-road-dak-oven-grilled-100",
+    "brand": "굽네치킨",
+    "name": "굽네 로드닭 오븐구이 닭가슴살 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.goobnemall.com"
+  },
+  {
+    "menu_id": "online-optimum-gold-standard-whey-single-30",
+    "brand": "옵티멈뉴트리션",
+    "name": "골드스탠다드 100% 웨이 더블리치초콜릿 1스쿱 (30g)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.optimumnutrition.com"
+  },
+  {
+    "menu_id": "online-bardak-direct-sousvide-chicken-100",
+    "brand": "바르닭",
+    "name": "바르닭 직화 수비드 닭가슴살 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.bardak.co.kr"
+  },
+  {
+    "menu_id": "online-metree-steam-chicken-chili-100",
+    "brand": "미트리",
+    "name": "미트리 스팀 닭가슴살 칠리맛 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://metree.co.kr"
+  },
+  {
+    "menu_id": "mart-nobrand-baked-eggs-80",
+    "brand": "노브랜드",
+    "name": "노브랜드 쫄깃한 구운란 2알 (80g)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://emart.ssg.com"
+  },
+  {
+    "menu_id": "mart-nobrand-tuna-light-100",
+    "brand": "노브랜드",
+    "name": "노브랜드 살코기 참치 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://emart.ssg.com"
+  },
+  {
+    "menu_id": "online-rankingdak-masitdak-chicken-steak-original-100",
+    "brand": "랭킹닭컴",
+    "name": "맛있닭 닭가슴살 스테이크 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "mart-harim-iff-chicken-cube-garlic-100",
+    "brand": "하림",
+    "name": "하림 IFF 닭가슴살 큐브 갈릭 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "online-rankingdak-masitdak-chicken-ball-perilla-100",
+    "brand": "랭킹닭컴",
+    "name": "맛있닭 닭가슴살 볼 깻잎맛 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "online-goobne-road-dak-chili-sousvide-100",
+    "brand": "굽네치킨",
+    "name": "굽네 로드닭 수비드 닭가슴살 칠리 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.goobnemall.com"
+  },
+  {
+    "menu_id": "online-rankingdak-eatmate-chicken-sausage-100",
+    "brand": "랭킹닭컴",
+    "name": "잇메이트 닭가슴살 소시지 마늘맛 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "online-rankingdak-eatmate-monster-sausage-100",
+    "brand": "랭킹닭컴",
+    "name": "잇메이트 몬스터 닭가슴살 소시지 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "online-goobne-road-dak-subeed-100",
+    "brand": "굽네치킨",
+    "name": "굽네몰 로드닭 저염 수비드 닭가슴살 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.goobnemall.com"
+  },
+  {
+    "menu_id": "online-rankingdak-loveat-sauce-chicken-spicy-100",
+    "brand": "랭킹닭컴",
+    "name": "러브잇 소스 닭가슴살 매콤양념 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "online-metree-chicken-fried-rice-garlic-200",
+    "brand": "미트리",
+    "name": "미트리 닭가슴살 볶음밥 갈릭 200g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://metree.co.kr"
+  },
+  {
+    "menu_id": "online-metree-chicken-fried-rice-kimchi-200",
+    "brand": "미트리",
+    "name": "미트리 닭가슴살 볶음밥 김치 200g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://metree.co.kr"
+  },
+  {
+    "menu_id": "online-rankingdak-masitdak-chicken-ball-cheese-100",
+    "brand": "랭킹닭컴",
+    "name": "맛있닭 닭가슴살 볼 치즈맛 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "cvs-cu-chicken-cube-deuktem-100",
+    "brand": "CU",
+    "name": "득템 닭가슴살 큐브 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T4",
+    "source_url": "https://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "online-masitdak-chicken-sausage-smoked-100",
+    "brand": "맛있닭",
+    "name": "맛있닭 닭가슴살 소시지 훈제맛 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "online-bodynine-spicy-chicken-150",
+    "brand": "바디나인",
+    "name": "바디나인 내가 몸짱이 될 닭 스파이시 150g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://bodynine.com"
+  },
+  {
+    "menu_id": "online-metree-chicken-fried-rice-bulgogi-200",
+    "brand": "미트리",
+    "name": "미트리 닭가슴살 볶음밥 소불고기맛 200g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://metree.co.kr"
+  },
+  {
+    "menu_id": "online-imdak-frank-sausage-herb-100",
+    "brand": "아임닭",
+    "name": "아임닭 한끼 프랑크 허브 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.imdak.com"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-pro-choco-350",
+    "brand": "오리온",
+    "name": "닥터유 PRO 단백질 드링크 40g 초코 350mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "cvs-gs25-youus-smoked-chicken-100",
+    "brand": "GS25",
+    "name": "유어스 훈제 닭가슴살 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T4",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "mart-maeil-soymilk-high-protein-190",
+    "brand": "매일유업",
+    "name": "매일두유 고단백 190mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.maeil.com"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-pro-bar-70",
+    "brand": "오리온",
+    "name": "닥터유 PRO 단백질바 70g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-pro-bar-crunch-70",
+    "brand": "오리온",
+    "name": "오리온 닥터유 PRO 단백질바 크런치 70g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "cvs-seoul-milk-protein-choco-260",
+    "brand": "서울우유",
+    "name": "서울우유 프로틴 우유 초코 260mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.seoulmilk.co.kr"
+  },
+  {
+    "menu_id": "mart-costco-kirkland-protein-bar-cookiedough-60",
+    "brand": "코스트코",
+    "name": "커클랜드 시그니처 프로틴바 초콜릿칩 쿠키도우 60g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.costco.co.kr"
+  },
+  {
+    "menu_id": "mart-costco-kirkland-protein-bar-brownie-60",
+    "brand": "코스트코",
+    "name": "커클랜드 시그니처 프로틴바 초콜릿 브라우니 60g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.costco.co.kr"
+  },
+  {
+    "menu_id": "mart-nobrand-smoked-duck-slice-100",
+    "brand": "노브랜드",
+    "name": "노브랜드 훈제오리 슬라이스 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://emart.ssg.com"
+  },
+  {
+    "menu_id": "mart-costco-kirkland-greek-yogurt-serving-100",
+    "brand": "코스트코",
+    "name": "커클랜드 시그니처 무지방 그릭요거트 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.costco.co.kr"
+  },
+  {
+    "menu_id": "cvs-harim-chicken-original-100",
+    "brand": "하림",
+    "name": "하림 닭가슴살 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "cvs-goobne-chicken-smoked-100",
+    "brand": "굽네치킨",
+    "name": "굽네 훈제 닭가슴살 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.goobnemall.com"
+  },
+  {
+    "menu_id": "online-orion-doctor-you-pro-drink-choco-250",
+    "brand": "오리온",
+    "name": "닥터유PRO 단백질 드링크 초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.orion-world.com"
+  },
+  {
+    "menu_id": "mart-dongwon-oven-chicken-breast-100",
+    "brand": "동원",
+    "name": "동원 오븐구이 닭가슴살 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.dongwon.com"
+  },
+  {
+    "menu_id": "mart-pulmuone-high-protein-soft-tofu-150",
+    "brand": "풀무원",
+    "name": "고단백 순두부 150g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "cvs-harim-chicken-blackpepper-100",
+    "brand": "하림",
+    "name": "하림 닭가슴살 블랙페퍼 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "cvs-harim-chicken-smoked-100",
+    "brand": "하림",
+    "name": "하림 닭가슴살 훈제 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "mart-pulmuone-korean-soy-firm-tofu-100-100",
+    "brand": "풀무원",
+    "name": "크고 단단한 국산콩 부침두부 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "online-bardak-chicken-donggeurang-100",
+    "brand": "바르닭",
+    "name": "바르닭 닭가슴살 한입 동그랑땡 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.bardak.co.kr"
+  },
+  {
+    "menu_id": "cvs-goobne-sausage-garlic-120",
+    "brand": "굽네치킨",
+    "name": "굽네 닭가슴살 후랑크 마늘맛 120g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.goobnemall.com"
+  },
+  {
+    "menu_id": "cvs-labnosh-protein-choco-350",
+    "brand": "랩노쉬",
+    "name": "랩노쉬 프로틴 드링크 마일드 초코 350mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://labnosh.com"
+  },
+  {
+    "menu_id": "cvs-labnosh-protein-banana-350",
+    "brand": "랩노쉬",
+    "name": "랩노쉬 프로틴 드링크 마일드 바나나 350mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://labnosh.com"
+  },
+  {
+    "menu_id": "online-labnosh-protein-banana-350",
+    "brand": "랩노쉬",
+    "name": "랩노쉬 프로틴 드링크 마일드 바나나 350mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://labnosh.com"
+  },
+  {
+    "menu_id": "online-labnosh-protein-cacao-350",
+    "brand": "랩노쉬",
+    "name": "랩노쉬 프로틴 드링크 마일드 카카오 350mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://labnosh.com"
+  },
+  {
+    "menu_id": "cvs-namyang-takefit-max-choco-250",
+    "brand": "남양유업",
+    "name": "테이크핏 맥스 초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.namyangi.com"
+  },
+  {
+    "menu_id": "cvs-namyang-takefit-max-banana-250",
+    "brand": "남양유업",
+    "name": "테이크핏 맥스 바나나 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.namyangi.com"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-pro-choco-250",
+    "brand": "오리온",
+    "name": "닥터유 PRO 단백질 드링크 24g 초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "mart-cj-the-healthy-chicken-grilled-100",
+    "brand": "CJ제일제당",
+    "name": "더건강한 닭가슴살 직화통살구이 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "mart-harim-tenderloin-sousvide-100",
+    "brand": "하림",
+    "name": "하림 촉촉한 수비드 닭안심 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "mart-cj-the-healthy-chicken-smoked-100",
+    "brand": "CJ제일제당",
+    "name": "더건강한 닭가슴살 참나무 훈제 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "fr-momstouch-fillet-burger-212",
+    "brand": "맘스터치",
+    "name": "휠렛버거 단품 212g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "online-metree-beef-ball-original-100",
+    "brand": "미트리",
+    "name": "미트리 소고기 볼 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://metree.co.kr"
+  },
+  {
+    "menu_id": "cvs-gs25-bigger-chicken-leg-170",
+    "brand": "GS25",
+    "name": "GS25 더큰 닭다리 즉석조리 170g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-pro-drink-24g-banana-250",
+    "brand": "오리온",
+    "name": "닥터유 PRO 단백질 드링크 바나나 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "mart-harim-chicken-original-100",
+    "brand": "하림",
+    "name": "하림 닭가슴살 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "mart-harim-chicken-black-pepper-100",
+    "brand": "하림",
+    "name": "하림 닭가슴살 블랙페퍼 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "mart-daesang-jongga-fresh-tofu-100",
+    "brand": "대상",
+    "name": "종가집 콩이 가득한 부침두부 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.daesang.com"
+  },
+  {
+    "menu_id": "mart-cj-the-healthy-chicken-blackpepper-100",
+    "brand": "CJ제일제당",
+    "name": "더건강한 닭가슴살 통살 페퍼 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "mart-lotte_wellfood-lotte-chefood-chicken-steak-100",
+    "brand": "롯데웰푸드",
+    "name": "쉐푸드 직화 그릴 닭가슴살 스테이크 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.lottewellfood.com"
+  },
+  {
+    "menu_id": "online-masitdak-dumpling-kimchi-168",
+    "brand": "맛있닭",
+    "name": "맛있닭 닭가슴살 한끼 만두 김치맛 168g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "online-masitdak-dumpling-galbi-168",
+    "brand": "맛있닭",
+    "name": "맛있닭 닭가슴살 한끼 만두 갈비맛 168g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "cvs-gs25-crispy-tongdari-chicken-180",
+    "brand": "GS25",
+    "name": "GS25 바삭통다리 치킨 180g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "mart-harim-tandoori-chicken-tender-100",
+    "brand": "하림",
+    "name": "하림 탄두리 치킨 닭안심 텐더 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "mart-harim-chicken-steak-100",
+    "brand": "하림",
+    "name": "하림 그릴드 닭가슴살 스테이크 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "mart-harim-nature-organic-chicken-smoked-100",
+    "brand": "하림",
+    "name": "하림 자연실록 무항생제 훈제 닭가슴살 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "cvs-vegemil-high-protein-blackbean-190",
+    "brand": "정식품",
+    "name": "베지밀 고단백 두유 검은콩 190mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.vegemil.co.kr"
+  },
+  {
+    "menu_id": "cvs-binggrae-the-danbaek-bar-choco-40",
+    "brand": "빙그레",
+    "name": "더단백 크런치바 초코 40g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.bing.co.kr"
+  },
+  {
+    "menu_id": "mart-cj-the-healthy-chicken-steak-garlic-100",
+    "brand": "CJ제일제당",
+    "name": "더건강한 닭가슴살 스테이크 갈릭 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "mart-cj-happy-tofu-pan-fried-100",
+    "brand": "CJ제일제당",
+    "name": "행복한콩 부침용 국산콩 두부 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "mart-pulmuone-high-protein-soymilk-190",
+    "brand": "풀무원",
+    "name": "풀무원 프로틴 고단백두유 190mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "online-namyang-takefit-max-choco-250",
+    "brand": "남양유업",
+    "name": "테이크핏 맥스 호두초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.namyang.com"
+  },
+  {
+    "menu_id": "mart-pulmuone-high-protein-black-soymilk-190",
+    "brand": "풀무원",
+    "name": "풀무원 프로틴 고단백 검은콩두유 190mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "online-binggrae-the-danbaek-crunch-bar-choco-40",
+    "brand": "빙그레",
+    "name": "더단백 크런치 단백질바 초코 40g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.bing.co.kr"
+  },
+  {
+    "menu_id": "mart-dongwon-chicken-breast-can-135",
+    "brand": "동원",
+    "name": "동원 순닭가슴살 캔 135g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.dongwon.com"
+  },
+  {
+    "menu_id": "mart-ottogi-chicken-breast-can-135",
+    "brand": "오뚜기",
+    "name": "오뚜기 담백한 닭가슴살 135g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.ottogi.co.kr"
+  },
+  {
+    "menu_id": "mart-harim-yongari-protein-nugget-100",
+    "brand": "하림",
+    "name": "하림 용가리 치킨 고단백 너겟 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "fr-momstouch-white-garlic-burger-248",
+    "brand": "맘스터치",
+    "name": "화이트갈릭버거 단품 248g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "cvs-harim-sausage-original-100",
+    "brand": "하림",
+    "name": "하림 닭가슴살 소시지 오리지널 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "mart-harim-chicken-sausage-smoked-100",
+    "brand": "하림",
+    "name": "하림 닭가슴살 소시지 훈제 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "cvs-namyang-takefit-max-grain-250",
+    "brand": "남양유업",
+    "name": "남양 테이크핏 맥스 호박씨(고소한맛) 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://company.namyangi.com"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-bar-50",
+    "brand": "오리온",
+    "name": "닥터유 단백질바 50g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "mart-cj-the-healthy-chicken-cube-100",
+    "brand": "CJ제일제당",
+    "name": "더건강한 닭가슴살 한입큐브 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "mart-cj-happy-tofu-stew-100",
+    "brand": "CJ제일제당",
+    "name": "행복한콩 찌개용 국산콩 두부 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "online-calobye-perfect-power-shake-choco-250",
+    "brand": "칼로바이",
+    "name": "퍼펙트 파워쉐이크 20G 초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.calobye.com"
+  },
+  {
+    "menu_id": "cvs-7eleven-seven-roasted-chicken-leg-160",
+    "brand": "세븐일레븐",
+    "name": "세븐일레븐 통닭다리구이 160g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.7-eleven.co.kr"
+  },
+  {
+    "menu_id": "mart-dongwon-tuna-light-100",
+    "brand": "동원",
+    "name": "동원참치 라이트스탠다드 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.dongwon.com"
+  },
+  {
+    "menu_id": "cvs-binggrae-the-danbaek-choco-250",
+    "brand": "빙그레",
+    "name": "더단백 드링크 초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.bing.co.kr"
+  },
+  {
+    "menu_id": "cvs-binggrae-the-danbaek-caramel-250",
+    "brand": "빙그레",
+    "name": "더단백 드링크 카라멜 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.bing.co.kr"
+  },
+  {
+    "menu_id": "cvs-binggrae-the-danbaek-coffee-250",
+    "brand": "빙그레",
+    "name": "더단백 드링크 커피 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.bing.co.kr"
+  },
+  {
+    "menu_id": "cvs-ildong-himmune-active-choco-250",
+    "brand": "일동후디스",
+    "name": "하이뮨 프로틴 밸런스 액티브 초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.foodis.com"
+  },
+  {
+    "menu_id": "cvs-ildong-himmune-active-milk-250",
+    "brand": "일동후디스",
+    "name": "하이뮨 프로틴 밸런스 액티브 밀크 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.foodis.com"
+  },
+  {
+    "menu_id": "cvs-maeil-selex-profit-choco-330",
+    "brand": "매일유업",
+    "name": "셀렉스 프로핏 웨이프로틴 초코 330mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.maeil.com"
+  },
+  {
+    "menu_id": "cvs-maeil-selex-profit-peach-330",
+    "brand": "매일유업",
+    "name": "셀렉스 프로핏 웨이프로틴 복숭아 330mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.maeil.com"
+  },
+  {
+    "menu_id": "cvs-daesangwellife-daesang-mymeal-newprotein-choco-250",
+    "brand": "대상웰라이프",
+    "name": "마이밀 마시는 뉴프로틴 딥초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.daesangwellife.com"
+  },
+  {
+    "menu_id": "mart-cj-the-healthy-chicken-sausage-100",
+    "brand": "CJ제일제당",
+    "name": "더건강한 닭가슴살 소시지 프랑크 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "mart-pulmuone-earth-diet-chicken-breast-100",
+    "brand": "풀무원",
+    "name": "지구식단 결이 다른 직화 닭가슴살 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "mart-pulmuone-korean-soy-firm-tofu-100",
+    "brand": "풀무원",
+    "name": "국산콩 부침두부 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "mart-dongwon-tuna-high-protein-100",
+    "brand": "동원",
+    "name": "동원참치 고단백 살코기 참치 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.dongwon.com"
+  },
+  {
+    "menu_id": "mart-pulmuone-earth-diet-chicken-pepper-100",
+    "brand": "풀무원",
+    "name": "지구식단 결이 다른 직화 닭가슴살 블랙페퍼 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "mart-pulmuone-soft-tofu-snack-pack-200",
+    "brand": "풀무원",
+    "name": "풀무원 떠먹는 콩즙 연두부 200g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "mart-dongwon-tuna-mild-100",
+    "brand": "동원",
+    "name": "동원참치 마일드 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.dongwon.com"
+  },
+  {
+    "menu_id": "online-ildong-hymeune-active-banana-250",
+    "brand": "일동후디스",
+    "name": "하이뮨 프로틴 밸런스 액티브 바나나 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.ildongfoodis.com"
+  },
+  {
+    "menu_id": "online-binggrae-the-danbaek-banana-250",
+    "brand": "빙그레",
+    "name": "더단백 드링크 바나나 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.bing.co.kr"
+  },
+  {
+    "menu_id": "cvs-gs25-hyeja-chicken-lunchbox-420",
+    "brand": "GS25",
+    "name": "혜자로운 고단백 통닭다리살 도시락 420g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T4",
+    "source_url": "https://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "online-goobne-somatdak-chicken-thigh-100",
+    "brand": "굽네치킨",
+    "name": "굽네몰 소맛닭 통다리살 구이 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.goobnemall.com"
+  },
+  {
+    "menu_id": "fr-momstouch-unbelievable-burger-308",
+    "brand": "맘스터치",
+    "name": "언빌리버블 버거 단품 308g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "cvs-ildong-himmune-active-banana-250",
+    "brand": "일동후디스",
+    "name": "일동후디스 하이뮨 프로틴 밸런스 액티브 바나나 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.ildongfoodis.co.kr"
+  },
+  {
+    "menu_id": "cvs-ildong-himmune-active-deepchoco-250",
+    "brand": "일동후디스",
+    "name": "일동후디스 하이뮨 프로틴 밸런스 액티브 딥초코 250mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.ildongfoodis.co.kr"
+  },
+  {
+    "menu_id": "cvs-morningegg-smoked-eggs-2p-100",
+    "brand": "아침에계란",
+    "name": "쫄깃한 훈제란 (2구 100g)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://morningegg.com"
+  },
+  {
+    "menu_id": "cvs-labnosh-foodbar-choco-55",
+    "brand": "랩노쉬",
+    "name": "랩노쉬 단백쿠키바 초코 55g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://labnosh.com"
+  },
+  {
+    "menu_id": "mart-cj-the-healthy-chicken-cube-cheese-100",
+    "brand": "CJ제일제당",
+    "name": "더건강한 닭가슴살 한입큐브 치즈 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "online-imdak-chicken-jerky-spicy-40",
+    "brand": "아임닭",
+    "name": "아임닭 매콤 닭가슴살 육포 40g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.imdak.com"
+  },
+  {
+    "menu_id": "cvs-harim-sausage-buldak-100",
+    "brand": "하림",
+    "name": "하림 닭가슴살 소시지 불닭 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.harimmkt.com"
+  },
+  {
+    "menu_id": "cvs-yonsei-high-protein-lowsugar-190",
+    "brand": "연세유업",
+    "name": "연세 고단백 저당 두유 190mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.yonseidairy.com"
+  },
+  {
+    "menu_id": "mart-cj-dadam-tofu-kimchi-stew-200",
+    "brand": "CJ제일제당",
+    "name": "다담 부드러운 순두부찌개 양념 (조리후 1회)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "online-maeil-selex-profit-peach-330",
+    "brand": "매일유업",
+    "name": "셀렉스 프로핏 웨이프로틴 드링크 복숭아 330mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.selex.co.kr"
+  },
+  {
+    "menu_id": "online-maeil-selex-core-protein-bar-berry-38",
+    "brand": "매일유업",
+    "name": "셀렉스 코어프로틴 너츠바 베리 38g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.selex.co.kr"
+  },
+  {
+    "menu_id": "cvs-nongshim-shin-geonmyeon-97",
+    "brand": "농심",
+    "name": "농심 신라면 건면 97g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://brand.nongshim.com"
+  },
+  {
+    "menu_id": "cvs-ottogi-jin-spicy-cup-110",
+    "brand": "오뚜기",
+    "name": "오뚜기 진라면 매운맛 큰컵 110g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.ottogi.co.kr"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-ball-96",
+    "brand": "오리온",
+    "name": "오리온 닥터유 단백질볼 48g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "cvs-maeil-selex-protein-nuts-bar-50",
+    "brand": "매일유업",
+    "name": "매일유업 셀렉스 코어프로틴 너츠바 50g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.selex.co.kr"
+  },
+  {
+    "menu_id": "cvs-lotte_wellfood-lotte-easyprotein-bar-50",
+    "brand": "롯데웰푸드",
+    "name": "롯데 이지프로틴 고단백질바 50g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.lottewellfood.com"
+  },
+  {
+    "menu_id": "online-goobne-chicken-chibap-kimchi-200",
+    "brand": "굽네치킨",
+    "name": "굽네 볼케이노 닭가슴살 치밥 200g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.goobnemall.com"
+  },
+  {
+    "menu_id": "fr-momstouch-cajun-tteokgangjeong-r-250",
+    "brand": "맘스터치",
+    "name": "케이준 떡강정 R 250g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "mart-ottogi-curry-chicken-breast-135",
+    "brand": "오뚜기",
+    "name": "오뚜기 백세카레 순닭가슴살 135g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.ottogi.co.kr"
+  },
+  {
+    "menu_id": "online-heodak-fried-rice-chicken-konjac-200",
+    "brand": "허닭",
+    "name": "허닭 닭가슴살 곤약볶음밥 갈릭 200g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.heodak.com"
+  },
+  {
+    "menu_id": "fr-mcdonalds-double-quarter-pounder-275",
+    "brand": "맥도날드",
+    "name": "더블 쿼터파운더 치즈 단품 275g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.mcdonalds.co.kr"
+  },
+  {
+    "menu_id": "online-masitdak-chicken-burrito-chili-180",
+    "brand": "맛있닭",
+    "name": "맛있닭 닭가슴살 한끼 브리또 칠리 180g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.rankingdak.com"
+  },
+  {
+    "menu_id": "mart-paris-baguette-protein-bread-100",
+    "brand": "파리바게뜨",
+    "name": "파리바게뜨 고단백 12곡 식빵 2쪽 (100g)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.paris.co.kr"
+  },
+  {
+    "menu_id": "cvs-cu-baek-hanpan-460",
+    "brand": "CU",
+    "name": "CU 백종원 한판 도시락 460g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "cvs-ottogi-yeol-ramen-cup-105",
+    "brand": "오뚜기",
+    "name": "오뚜기 열라면 큰사발 105g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.ottogi.co.kr"
+  },
+  {
+    "menu_id": "cvs-paldo-wangttukkeong-110",
+    "brand": "팔도",
+    "name": "팔도 왕뚜껑 110g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.paldofood.com"
+  },
+  {
+    "menu_id": "mart-samlip-high-protein-plain-bagel-110",
+    "brand": "삼립",
+    "name": "삼립 미각제빵소 고단백 플레인 베이글 110g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.spcsamlip.co.kr"
+  },
+  {
+    "menu_id": "online-bsn-syntha6-crisp-bar-vanilla-57",
+    "brand": "BSN",
+    "name": "신타6 프로틴 크리스피 바 바닐라 마시멜로 57g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.gobsn.com"
+  },
+  {
+    "menu_id": "fr-goobne-chicken-breast-vienna-120",
+    "brand": "굽네치킨",
+    "name": "굽네 닭가슴살 그릴 비엔나 120g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.goobne.co.kr"
+  },
+  {
+    "menu_id": "cvs-gs25-hyeja-jeyuk-430",
+    "brand": "GS25",
+    "name": "혜자로운 집밥 제육볶음 도시락",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T4",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "mart-pulmuone-earth-diet-tofu-tender-100",
+    "brand": "풀무원",
+    "name": "지구식단 결이 다른 두부텐더 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "online-quest-protein-bar-chocolate-chip-60",
+    "brand": "퀘스트뉴트리션",
+    "name": "퀘스트 프로틴바 초콜릿 칩 쿠키 도우 60g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.questnutrition.com"
+  },
+  {
+    "menu_id": "cvs-cu-baek-7side-hanpan-470",
+    "brand": "CU",
+    "name": "CU 백종원 7첩 한판 도시락 470g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "mart-pulmuone-earth-diet-bulgogi-100",
+    "brand": "풀무원",
+    "name": "지구식단 식물성 직화불고기 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "mart-cj-spam-single-classic-80",
+    "brand": "CJ제일제당",
+    "name": "스팸 싱글 클래식 80g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "mart-cj-gourmet-soba-chicken-cutlet-150",
+    "brand": "CJ제일제당",
+    "name": "고메 바삭 통닭가슴살 카츠 150g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "fr-momstouch-thigh-burger-230",
+    "brand": "맘스터치",
+    "name": "싸이버거 단품 230g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "cvs-nongshim-yukgaejang-bowl-86",
+    "brand": "농심",
+    "name": "농심 육개장 사발면 86g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://brand.nongshim.com"
+  },
+  {
+    "menu_id": "cvs-gs25-hyeja-chicken-sausage-410",
+    "brand": "GS25",
+    "name": "GS25 혜자로운 집밥 닭가슴살소시지 도시락 410g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "cvs-harim-chicken-hotbar-garlic-80",
+    "brand": "하림",
+    "name": "하림 닭가슴살 핫바 갈릭 80g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "cvs-harim-chicken-hotbar-smoked-80",
+    "brand": "하림",
+    "name": "하림 닭가슴살 핫바 훈제 80g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.harim.com"
+  },
+  {
+    "menu_id": "fr-momstouch-deep-cheese-burger-226",
+    "brand": "맘스터치",
+    "name": "딥치즈버거 단품 226g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "fr-burgerking-nugget-king-8pcs-152",
+    "brand": "버거킹",
+    "name": "너겟킹 8조각 152g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.burgerking.co.kr"
+  },
+  {
+    "menu_id": "fr-momstouch-cheesestick-2pcs-80",
+    "brand": "맘스터치",
+    "name": "치즈스틱 2조각 80g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-chip-chili-60",
+    "brand": "오리온",
+    "name": "오리온 닥터유 단백질칩 칠리살사맛 60g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "cvs-orion-dryou-chip-butter-60",
+    "brand": "오리온",
+    "name": "오리온 닥터유 단백질칩 버터솔트맛 60g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.orionworld.com"
+  },
+  {
+    "menu_id": "cvs-gs25-hyeja-egghambak-460",
+    "brand": "GS25",
+    "name": "GS25 혜자로운 집밥 에그함박 도시락 460g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "cvs-cu-baek-spicy-bulgogi-440",
+    "brand": "CU",
+    "name": "CU 백종원 매콤 불고기 도시락 440g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "cvs-마루카네-감동란-반숙계란-2구-100g-100",
+    "brand": "마루카네",
+    "name": "감동란 반숙계란 (2구 100g)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://marukane.co.kr"
+  },
+  {
+    "menu_id": "mart-cj-spam-light-100",
+    "brand": "CJ제일제당",
+    "name": "스팸 25% 라이트 200g (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "mart-pulmuone-two-cup-tofu-110",
+    "brand": "풀무원",
+    "name": "국산콩 투컵두부 찌개용 110g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "mart-lotte_wellfood-lotte-uiseong-garlic-chicken-frank-70",
+    "brand": "롯데웰푸드",
+    "name": "의성마늘 닭가슴살 프랑크 70g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.lottewellfood.com"
+  },
+  {
+    "menu_id": "fr-nbb-meat-mania-burger-285",
+    "brand": "노브랜드버거",
+    "name": "미트 마니아 버거 단품 285g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.shinsegaefood.com"
+  },
+  {
+    "menu_id": "cvs-cu-baekjongwon-doublepork-450",
+    "brand": "CU",
+    "name": "백종원 더블패티 매콤돈까스 반반 도시락",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T4",
+    "source_url": "https://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "mart-pulmuone-earth-diet-luncheon-100",
+    "brand": "풀무원",
+    "name": "지구식단 식물성 런천미트 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.pulmuone.co.kr"
+  },
+  {
+    "menu_id": "fr-kfc-original-chicken-1pc-100",
+    "brand": "KFC",
+    "name": "오리지널 치킨 1조각 100g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.kfckorea.com"
+  },
+  {
+    "menu_id": "fr-momstouch-incredible-burger-305",
+    "brand": "맘스터치",
+    "name": "인크레더블 버거 단품 305g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "fr-burgerking-basak-king-4pcs-130",
+    "brand": "버거킹",
+    "name": "바삭킹 4조각 130g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.burgerking.co.kr"
+  },
+  {
+    "menu_id": "cvs-cu-baek-triple-tonkatsu-490",
+    "brand": "CU",
+    "name": "CU 백종원 트리플 돈까스 도시락 490g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "cvs-nongshim-bbusheo-bbusheo-bulgogi-90",
+    "brand": "농심",
+    "name": "농심 뿌셔뿌셔 불고기맛 90g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.nongshim.com"
+  },
+  {
+    "menu_id": "mart-dongwon-richam-double-light-100",
+    "brand": "동원",
+    "name": "동원 리챔 더블라이트 (100g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.dongwon.com"
+  },
+  {
+    "menu_id": "fr-hansot-mega-chicken-pork-560",
+    "brand": "한솥도시락",
+    "name": "메가치킨제육 도시락 560g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.hsd.co.kr"
+  },
+  {
+    "menu_id": "cvs-7eleven-seven-matjangwoo-spicy-jeyuk-450",
+    "brand": "세븐일레븐",
+    "name": "세븐일레븐 맛장우 매콤제육 도시락 450g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.7-eleven.co.kr"
+  },
+  {
+    "menu_id": "cvs-kellogg-protein-bar-50",
+    "brand": "켈로그",
+    "name": "켈로그 프로틴 그래놀라바 50g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.kelloggs.co.kr"
+  },
+  {
+    "menu_id": "mart-cj-bibigo-chicken-dumpling-175",
+    "brand": "CJ제일제당",
+    "name": "비비고 닭가슴살 왕교자 (175g 기준)",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.cj.co.kr"
+  },
+  {
+    "menu_id": "fr-momstouch-spicy-thigh-burger-225",
+    "brand": "맘스터치",
+    "name": "불싸이버거 단품 225g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://momstouch.co.kr"
+  },
+  {
+    "menu_id": "cvs-nongshim-shin-bowl-114",
+    "brand": "농심",
+    "name": "농심 신라면 큰사발면 114g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://brand.nongshim.com"
+  },
+  {
+    "menu_id": "cvs-gs25-hyeja-7side-480",
+    "brand": "GS25",
+    "name": "GS25 혜자로운 집밥 7첩반상 도시락 480g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "cvs-cu-baek-bassak-bulgogi-430",
+    "brand": "CU",
+    "name": "CU 백종원 바싹 불고기 한판 430g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "http://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "cvs-7eleven-seven-matjangwoo-bulbaek-460",
+    "brand": "세븐일레븐",
+    "name": "세븐일레븐 맛장우 든든한불백 도시락 460g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T1",
+    "source_url": "https://www.7-eleven.co.kr"
+  },
+  {
+    "menu_id": "cvs-ottogi-chamkkae-ramen-cup-110",
+    "brand": "오뚜기",
+    "name": "오뚜기 참깨라면 큰사발 110g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.ottogi.co.kr"
+  },
+  {
+    "menu_id": "cvs-gs25-omori-kimchi-stew-cup-160",
+    "brand": "GS25",
+    "name": "GS25 오모리 김치찌개라면 160g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "cvs-gs25-double-bulgogi-burger-190",
+    "brand": "GS25",
+    "name": "GS25 더블 불고기버거 190g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "http://gs25.gsretail.com"
+  },
+  {
+    "menu_id": "cvs-cu-spicy-chicken-burger-180",
+    "brand": "CU",
+    "name": "CU 매콤 치킨버거 180g",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://cu.bgfretail.com"
+  },
+  {
+    "menu_id": "cvs-maeil-selex-original-190",
+    "brand": "매일유업",
+    "name": "셀렉스 프로틴 음료 오리지널 190mL",
+    "verified_at": "2026-09-15",
+    "days": 104,
+    "source_type": "T2",
+    "source_url": "https://www.maeil.com"
+  }
+]

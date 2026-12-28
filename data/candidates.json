@@ -174,5 +174,29 @@
     "detected_at": "2026-12-07T16:37:17.397Z",
     "status": "감지",
     "note": "공식 페이지 내용 변경 (9240bc0b2e2479e4 → 7fce8c7ce92e403c)"
+  },
+  {
+    "brand_code": "dominos",
+    "brand": "도미노피자",
+    "source_url": "https://web.dominos.co.kr/contents/ingredient",
+    "detected_at": "2026-12-28T13:53:20.204Z",
+    "status": "감지",
+    "note": "공식 페이지 내용 변경 (c6fb7377cf90821a → b0b4e5242ba8acdd)"
+  },
+  {
+    "brand_code": "pizzahut",
+    "brand": "피자헛",
+    "source_url": "https://www.pizzahut.co.kr/popup/popup_nutrition.do",
+    "detected_at": "2026-12-28T13:53:31.798Z",
+    "status": "감지",
+    "note": "공식 페이지 내용 변경 (2331d17ae52a1ece → 7f4a36aecd069903)"
+  },
+  {
+    "brand_code": "paris",
+    "brand": "파리바게뜨",
+    "source_url": "https://www.paris.co.kr/products/",
+    "detected_at": "2026-12-28T13:53:38.483Z",
+    "status": "감지",
+    "note": "공식 페이지 내용 변경 (7fce8c7ce92e403c → 456745f1419cc3e7)"
   }
 ]
