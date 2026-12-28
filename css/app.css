@@ -56,13 +56,19 @@ h3 { font-size: 16px; font-weight: 800; }
 .plot svg { display: block; max-width: 100%; }
 .within { fill: var(--wash); }
 .grid { stroke: var(--shelf); fill: none; }
-.tick { font-size: 13px; fill: var(--sub); }
+.tick { font-size: 13px; fill: var(--sub); stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
 .name { font-size: 14px; font-weight: 700; fill: var(--ink); stroke: var(--paper); stroke-width: 4px; paint-order: stroke; }
 .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
 .dot { fill: var(--k); }
 .dot.dim { opacity: .28; }
 .dot.hollow { fill: var(--paper); stroke: var(--k); stroke-width: 2; }
 .g-a { --k: var(--a); } .g-b { --k: var(--b); } .g-c { --k: var(--c); } .g-d { --k: var(--d); } .g-e { --k: var(--e); } .g-g { --k: var(--g); }
+
+ @media (min-width: 592px) { .plot { min-height: 440px; } }
+
+.basis { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 16px; background: var(--tint); font-size: 14px; color: var(--sub); }
+.basis button { flex: none; min-height: 44px; min-width: 92px; padding: 0 4px; color: var(--red-deep); font-weight: 700; text-decoration: underline; }
+#home-list:empty { min-height: 100vh; }
 
 .range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; }
 .range::-webkit-slider-runnable-track { height: 4px; border-radius: 9px; background: linear-gradient(to right, var(--red) var(--fill, 20%), var(--shelf) var(--fill, 20%)); }

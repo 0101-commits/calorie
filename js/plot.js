@@ -25,8 +25,10 @@ export function renderPlot(host, { items, budget, isLit, top, selected }) {
 
   let out = `<rect class="within" x="${pad.l}" y="${pad.t - 8}" width="${(X(Math.min(budget, maxX)) - pad.l).toFixed(1)}" height="${height - pad.b - pad.t + 8}"/>`;
   const yStep = width >= 560 || maxY <= 40 ? 10 : 20;
+  let yLabels = ''; // 점에 가리지 않게 점을 다 그린 뒤에 얹는다
   for (let g = yStep; g <= maxY; g += yStep) {
-    out += `<path class="grid" d="M${pad.l} ${Y(g).toFixed(1)}H${width - pad.r}"/><text class="tick" x="${width - pad.r}" y="${(Y(g) - 4).toFixed(1)}" text-anchor="end">${g}g</text>`;
+    out += `<path class="grid" d="M${pad.l} ${Y(g).toFixed(1)}H${width - pad.r}"/>`;
+    yLabels += `<text class="tick" x="${width - pad.r}" y="${(Y(g) - 4).toFixed(1)}" text-anchor="end">${g}g</text>`;
   }
   let last = -Infinity;
   for (const v of [1000, 3000, 5000, 8000, 12000, 20000, 30000]) {
@@ -42,6 +44,8 @@ export function renderPlot(host, { items, budget, isLit, top, selected }) {
     const hollow = p.price_krw_status === 'estimated' ? ' hollow' : '';
     out += `<circle class="dot g-${groupOf(p.category)}${lit ? '' : ' dim'}${hollow}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${lit ? 4.4 : 3.2}"/>`;
   }
+
+  out += yLabels;
 
   const mark = selected || top;
   if (mark && mark.price_krw > 0) {

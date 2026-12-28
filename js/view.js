@@ -93,7 +93,7 @@ const ART = {
   '과자/바': '<rect class="c" x="7" y="18" width="38" height="18" rx="3"/><path class="w" d="M13 18h6l-6 18h-6zM24 18h6l-6 18h-6z"/>',
   '디저트': '<circle class="c" cx="26" cy="19" r="11"/><path class="s2" d="M16 26h20L26 46z"/>',
   '샐러드': '<path class="leaf" d="M14 26c-4-9 3-16 11-13 3-7 15-4 14 5 6 1 6 8 3 8z"/><path class="c" d="M8 26h36c0 11-8 18-18 18S8 37 8 26z"/>',
-  '기타': '<path class="c" d="M14 14h24l-2 28a4 4 0 0 1-4 3H20a4 4 0 0 1-4-3z"/><rect class="w" x="19" y="24" width="14" height="10" rx="2"/>'
+  '기타': '<path class="c" d="M7 19l19-9 19 9v20l-19 9-19-9z"/><path class="w" d="M7 19l19-9 19 9-19 9z"/><path class="s" d="M26 28l19-9v20l-19 9z"/>'
 };
 export function categoryArt(category) {
   return `<svg class="art g-${groupOf(category)}" viewBox="0 0 52 52" aria-hidden="true">${ART[category] || ART['기타']}</svg>`;

@@ -12,12 +12,13 @@ import {
   TIMING_PROFILES, TIMING_LABELS
 } from './calc.js';
 import { findBestCombos, TIMING_CARB_GUARD } from './combo.js';
+import { DEFAULT_RULES } from './score.js';
 import { BarcodeScanner, lookupBarcode } from './scan.js';
 import { INGREDIENT_DICTIONARY, absorptionRank } from './clean_radar.js';
 import {
   escapeHtml, num, plain, fieldName, CH_LABEL, known, valueText, priceText,
   pprText, cpdText, pricePer100gProtein, dateText, verifiedRange, PW_TEXT,
-  categoryName, categoryArt, GROUPS, median
+  categoryName, categoryArt, median
 } from './view.js';
 import { renderPlot, axisMax } from './plot.js';
 
@@ -26,6 +27,8 @@ const API_BASE = (typeof window !== 'undefined' && window.PR_API_BASE) || '';
 
 const PAGE_SIZE = 50;
 const HOME_PAGE = 20;
+// 첫 화면 기본 기준: 식약처 표시기준 「고단백」 열량 기준(100kcal에 하루 기준치 55g의 10%). 랭킹과 검색에는 쓰지 않는다.
+const HIGH_PROTEIN_CPD = DEFAULT_RULES.protein_claims.high_protein.kcal_g_per_100kcal;
 
 // 비교 기준(1개 판매 단위 vs 100g 단가)이 다르므로 섞지 않는다.
 const RANKING_MODES = {
@@ -54,6 +57,7 @@ const state = {
   homeMode: 'store',
   homeSort: 'protein',
   homeShown: HOME_PAGE,
+  homeAll: false,      // true 면 고단백 열량 기준에 못 미치는 상품도 보인다
   points: [],          // 점 그림의 점 위치
   picked: null,        // 점 그림에서 고른 menu_id
   samePlace: 0,
@@ -234,6 +238,12 @@ function setupEventListeners() {
   $('home-sort').addEventListener('change', (e) => {
     state.homeSort = e.target.value;
     state.homeShown = HOME_PAGE;
+    renderHome();
+  });
+  $('home-basis-toggle').addEventListener('click', () => {
+    state.homeAll = !state.homeAll;
+    state.homeShown = HOME_PAGE;
+    state.picked = null;
     renderHome();
   });
   $('home-more').addEventListener('click', () => {
@@ -417,8 +427,6 @@ function announce(node, text) {
 /* ───────────────────────── 홈 ───────────────────────── */
 
 function renderAll() {
-  $('legend').innerHTML = GROUPS.map(([k, label]) => `<li class="g-${k}"><i></i>${label}</li>`).join('') +
-    '<li><i class="hollow"></i>가격 추정</li>';
   $('data-freshness').textContent = `값과 영양 성분을 확인한 날은 ${verifiedRange(state.index)}입니다.`;
   renderHome();
   renderWashing();
@@ -443,9 +451,14 @@ function setBudget(value) {
 
 const inMode = (p, mode) => RANKING_MODES[mode].channels.includes(p.channel);
 
+const meetsBasis = p => state.homeAll || p.cpd >= HIGH_PROTEIN_CPD;
+
+/** 한도 안에서 등급을 매긴 상품. 고단백 기준을 적용하기 전이다. */
+const withinBudget = () => state.index.filter(p => inMode(p, state.homeMode) && p.grade_eligible !== false &&
+  staleState(p) !== 'excluded' && p.price_krw <= state.budget);
+
 function homeList() {
-  const list = state.index.filter(p => inMode(p, state.homeMode) && p.grade_eligible !== false &&
-    staleState(p) !== 'excluded' && p.price_krw <= state.budget);
+  const list = withinBudget().filter(meetsBasis);
   const key = { protein: 'protein_g', ppr: 'ppr', cpd: 'cpd', npi: 'npi' }[state.homeSort];
   return list.sort((a, b) => (b[key] ?? -1) - (a[key] ?? -1) || a.price_krw - b.price_krw);
 }
@@ -471,7 +484,7 @@ function drawPlot() {
   state.points = renderPlot(host, {
     items: state.index,
     budget: state.budget,
-    isLit: p => inMode(p, state.homeMode) && p.price_krw <= state.budget,
+    isLit: p => inMode(p, state.homeMode) && p.price_krw <= state.budget && meetsBasis(p),
     top,
     selected
   });
@@ -557,10 +570,16 @@ function renderHomeList() {
   const list = homeList();
   $('home-count').textContent = `${num(state.budget)}원까지 ${num(list.length)}개`;
   const host = $('home-list');
+  const under = withinBudget().filter(p => !(p.cpd >= HIGH_PROTEIN_CPD)).length;
+  $('home-basis').hidden = !under;
+  $('home-basis-text').textContent = state.homeAll
+    ? `100kcal에 ${HIGH_PROTEIN_CPD}g이 안 되는 상품 ${num(under)}개도 함께 보입니다.`
+    : `100kcal에 ${HIGH_PROTEIN_CPD}g이 안 되는 상품 ${num(under)}개는 뺐습니다.`;
+  $('home-basis-toggle').textContent = state.homeAll ? '고단백만 보기' : '모두 보기';
   if (!list.length) {
     const cheapest = state.index.filter(p => inMode(p, state.homeMode) && p.grade_eligible !== false &&
-      staleState(p) !== 'excluded').sort((a, b) => a.price_krw - b.price_krw)[0];
-    host.innerHTML = `<div class="state"><b>이 금액에는 상품이 없습니다</b><p>${cheapest
+      staleState(p) !== 'excluded' && meetsBasis(p)).sort((a, b) => a.price_krw - b.price_krw)[0];
+    host.innerHTML = `<div class="state"><b>이 금액에는 ${under && !state.homeAll ? '기준에 드는 ' : ''}상품이 없습니다</b><p>${cheapest
       ? `가장 싼 상품은 ${num(cheapest.price_krw)}원입니다.`
       : '180일 넘게 다시 확인하지 않은 상품은 목록에서 뺍니다.'}</p></div>`;
   } else {
