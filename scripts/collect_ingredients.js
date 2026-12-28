@@ -1,13 +1,13 @@
 // 원재료 재수집 (collect_ingredients.js)
 //
-// data/recheck_queue.json 에 쌓인 건의 원재료를 식품안전나라 C005(바코드 제품정보)에서 받아 온다.
+// 바코드는 있는데 원재료가 빈 제품의 원재료를 식품안전나라 C005(바코드 제품정보)에서 받아 온다.
 // 받은 값만 seed.json 에 넣는다 — 못 받으면 비운 채로 둔다(추정하지 않는다).
 //
 // 실측 제약 두 가지:
 //   ① C005 는 "09시~19시에는 서비스가 제한됩니다"(ERROR-503). 야간(KST 19시~09시)에만 응답한다.
 //   ② 우리 데이터의 바코드 보유율은 약 58%다. 바코드가 없으면 이 경로로는 못 받는다.
 //
-//   node scripts/collect_ingredients.js            큐 전체 (기본 최대 200건)
+//   node scripts/collect_ingredients.js            대상 전체 (기본 최대 200건, 날마다 이어서)
 //   node scripts/collect_ingredients.js --limit=20 건수 제한
 //   node scripts/collect_ingredients.js --probe    1건만 호출해 서비스 창이 열렸는지 확인
 
@@ -35,6 +35,13 @@ function readEnvKey(name) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+/** 오늘 밤 차례 — 날짜로 시작 자리를 옮긴다. 늘 앞에서부터 고르면 응답이 없는 제품이 뒤쪽을 영영 막는다. */
+export function pickTonight(list, n, day = Math.floor(Date.now() / 86400000)) {
+  if (list.length <= n) return list;
+  const start = (day * n) % list.length;
+  return [...list.slice(start), ...list.slice(0, start)].slice(0, n);
+}
+
 /** C005 한 건 조회. 반환: { ok, ingredients, code, message } */
 async function fetchByBarcode(barcode) {
   const url = `http://openapi.foodsafetykorea.go.kr/api/${API_KEY}/${SERVICE}/json/1/5/BAR_CD=${encodeURIComponent(barcode)}`;
@@ -60,18 +67,13 @@ async function main() {
   }
 
   const seedPath = path.join(rootDir, 'data', 'seed.json');
-  const queuePath = path.join(rootDir, 'data', 'recheck_queue.json');
   const items = JSON.parse(fs.readFileSync(seedPath, 'utf-8'));
-  const queue = fs.existsSync(queuePath) ? JSON.parse(fs.readFileSync(queuePath, 'utf-8')) : [];
 
-  const byId = new Map(items.map(it => [it.menu_id, it]));
-  const targets = queue
-    .filter(q => q.field === 'ingredients_raw')
-    .map(q => byId.get(q.menu_id))
-    .filter(it => it && it.barcode && !String(it.ingredients_raw || '').trim())
-    .slice(0, probeOnly ? 1 : limit);
+  // 대상은 seed 에서 바로 고른다. 대기 파일을 따로 두었을 때는 신선도 스윕이 덮어써 대상이 늘 0건이었다.
+  const missing = items.filter(it => it.barcode && !String(it.ingredients_raw || '').trim());
+  const targets = pickTonight(missing, probeOnly ? 1 : limit);
 
-  console.log(`\n📥 원재료 재수집 — 큐 ${queue.length}건 중 바코드 보유·미확보 ${targets.length}건 시도`);
+  console.log(`\n📥 원재료 재수집 — 바코드 보유·미확보 ${missing.length}건 중 ${targets.length}건 시도`);
 
   if (targets.length === 0) {
     console.log('대상이 없습니다.\n');
@@ -106,12 +108,7 @@ async function main() {
 
   if (filled > 0) {
     fs.writeFileSync(seedPath, JSON.stringify(items, null, 2), 'utf-8');
-
-    const filledIds = new Set(targets.filter(t => String(t.ingredients_raw || '').trim()).map(t => t.menu_id));
-    const rest = queue.filter(q => !(q.field === 'ingredients_raw' && filledIds.has(q.menu_id)));
-    fs.writeFileSync(queuePath, JSON.stringify(rest, null, 2), 'utf-8');
-
-    console.log(`\n✅ ${filled}건 채움 · 큐 ${queue.length} → ${rest.length}건`);
+    console.log(`\n✅ ${filled}건 채움 · 남은 미확보 ${missing.length - filled}건`);
     console.log('   npm run pipeline 으로 다시 빌드하면 화면에 반영됩니다.');
   } else {
     console.log('\n채운 건이 없습니다.');
@@ -122,4 +119,4 @@ async function main() {
   console.log('');
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

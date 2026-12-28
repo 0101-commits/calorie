@@ -132,6 +132,7 @@ function main() {
   if (process.argv.includes('--json')) {
     const outPath = path.join(rootDir, 'scratch', 'ingredient_audit.json');
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, JSON.stringify(report, null, 2), 'utf-8');
     console.log(`\n💾 scratch/ingredient_audit.json 저장`);
   }

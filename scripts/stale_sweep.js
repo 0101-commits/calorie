@@ -54,8 +54,8 @@ function main() {
       source_url: it.source_url
     }));
 
-  fs.writeFileSync(path.join(rootDir, 'data', 'recheck_queue.json'), JSON.stringify(queue, null, 2), 'utf-8');
-  console.log(`  재확인 큐 ${queue.length}건 → data/recheck_queue.json`);
+  fs.writeFileSync(path.join(rootDir, 'data', 'stale_queue.json'), JSON.stringify(queue, null, 2), 'utf-8');
+  console.log(`  재확인 큐 ${queue.length}건 → data/stale_queue.json`);
 
   const ratio = total ? buckets.stale.length / total : 0;
   if (ratio > 0.1) {

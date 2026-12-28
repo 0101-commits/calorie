@@ -101,6 +101,24 @@ function gateG3(items, rules) {
   return bad;
 }
 
+function readJson(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf-8')); } catch { return null; }
+}
+
+/** key 한 칸만 빼고 같은가. 순서까지 같아야 같은 것으로 본다(파일이 그대로여야 커밋이 안 생긴다). */
+export function sameExcept(a, b, key) {
+  return JSON.stringify({ ...a, [key]: null }) === JSON.stringify({ ...b, [key]: null });
+}
+
+/** 내용이 그대로인 제품은 계산 시각도 그대로 둔다. 시각만 바뀐 2MB 커밋과 배포가 매일 생겼다. */
+export function keepTimestamps(items, before) {
+  const old = new Map(before.map(it => [it.menu_id, it]));
+  for (const it of items) {
+    const o = old.get(it.menu_id);
+    if (o && sameExcept(it, o, 'computed_at')) it.computed_at = o.computed_at;
+  }
+}
+
 function main() {
   console.log('🚀 프로틴레이더 data.json 빌드 시작...');
   const rules = loadRules();
@@ -273,6 +291,7 @@ function main() {
 
   // ── 출력 ──
   const outputPath = path.join(rootDir, 'data.json');
+  keepTimestamps(evaluatedItems, readJson(outputPath) || []);
   fs.writeFileSync(outputPath, JSON.stringify(evaluatedItems, null, 2), 'utf-8');
   const fileSizeKB = (fs.statSync(outputPath).size / 1024).toFixed(1);
   console.log(`\n💾 data.json: ${fileSizeKB} KB`);
@@ -329,8 +348,11 @@ function main() {
       penalties: rules.penalties
     }
   };
-  fs.writeFileSync(path.join(rootDir, 'data_meta.json'), JSON.stringify(meta, null, 2), 'utf-8');
+  const metaPath = path.join(rootDir, 'data_meta.json');
+  const oldMeta = readJson(metaPath);
+  if (oldMeta && sameExcept(meta, oldMeta, 'generated_at')) meta.generated_at = oldMeta.generated_at;
+  fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2), 'utf-8');
   console.log('✨ 빌드 완료\n');
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
